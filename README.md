@@ -207,7 +207,7 @@ The new implementation can then be selected in the application without changing 
 
 Before running the application, ensure that you have installed:
 
-- Java Development Kit (JDK) 17 or later.
+- Java Development Kit (JDK) 21 or later.
 - Apache Maven.
 - Visual Studio Code or another Java-compatible IDE.
 - Git (optional, for cloning the repository).
@@ -332,7 +332,7 @@ The successful execution of all six JUnit tests confirms that the implemented fu
 ---
 
 **Project:** PayNest – Unified Checkout Across Payment Rails
-**Language:** Java 17
+**Language:** Java 21
 **Build Tool:** Maven
 **Testing Framework:** JUnit 5
 **Status:** Successfully built and tested

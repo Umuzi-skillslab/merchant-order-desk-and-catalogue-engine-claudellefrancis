@@ -24,7 +24,7 @@ The main objectives of this project are to:
 
 | Technology | Purpose |
 |---|---|
-| Java 17 | Application development |
+| Java 21 | Application development |
 | Maven | Project and dependency management |
 | JUnit 5 | Unit testing |
 | Visual Studio Code | Development environment |

@@ -20,6 +20,10 @@ public class Order {
 
     public void addItem(Product product, int quantity) {
 
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Quantity must be greater than zero");
+        }
+
         OrderItem orderItem = new OrderItem(product, quantity);
         items.add(orderItem);
     }
@@ -62,6 +66,11 @@ public class Order {
     }
 
     public boolean checkout(PaymentMethod paymentMethod) {
+
+        if (items.isEmpty()) {
+            throw new IllegalStateException("Cannot checkout an empty order");
+        }
+
         double grandTotal = calculateTotal();
 
         boolean paymentSuccessful = new PaymentProcessor().processPayment(paymentMethod, grandTotal);

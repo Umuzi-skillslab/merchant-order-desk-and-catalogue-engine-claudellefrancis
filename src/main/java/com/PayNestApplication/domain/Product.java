@@ -7,6 +7,11 @@ public class Product {
     private final double price;
 
     public Product(int id, String name, double price) {
+
+        if (price < 0) {
+            throw new IllegalArgumentException("Price cannot be negative");
+        }
+
         this.id = id;
         this.name = name;
         this.price = price;

@@ -11,10 +11,18 @@ public class OrderService {
     }
 
     public void addProductToOrder(Order order, Product product, int quantity) {
-        order.addItem(product, quantity);
+
+    if (product == null) {
+        throw new IllegalArgumentException("Product cannot be null");
     }
 
-    public double calculateTotal(Order order) {
-        return order.calculateTotal();
+    if (product.getPrice() < 0) {
+        throw new IllegalArgumentException("Product price cannot be negative");
     }
+
+    if (quantity <= 0) {
+        throw new IllegalArgumentException("Quantity must be greater than zero");
+    }
+
+    order.addItem(product, quantity);
 }

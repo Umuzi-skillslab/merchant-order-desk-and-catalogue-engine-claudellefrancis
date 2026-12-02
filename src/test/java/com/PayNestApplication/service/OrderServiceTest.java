@@ -3,6 +3,8 @@ package com.PayNestApplication.service;
 import com.PayNestApplication.domain.Customer;
 import com.PayNestApplication.domain.Order;
 import com.PayNestApplication.domain.Product;
+import com.PayNestApplication.payment.CardPayment;
+import com.PayNestApplication.payment.PaymentMethod;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -27,5 +29,16 @@ public class OrderServiceTest {
         assertEquals(3, order.getItems().size());
         assertEquals(66500, order.calculateTotal());
 
+    }
+
+    @Test void shouldNotChecoutEmptyOrder() {
+        Customer customer = new Customer(1, "Claudelle Francis", "claudelle.francis@umuzi.org");
+
+        Order order = new Order(1, customer);
+        OrderService service = new OrderService();
+
+        PaymentMethod paymentMethod = null;
+
+        assertThrows(IllegalStateException.class, () -> service.checkout(order, paymentMethod));
     }
 }

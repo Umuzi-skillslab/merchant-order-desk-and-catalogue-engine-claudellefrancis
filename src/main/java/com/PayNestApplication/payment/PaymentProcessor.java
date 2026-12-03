@@ -1,15 +1,17 @@
 package com.PayNestApplication.payment;
 
+import java.math.BigDecimal;
+
 public class PaymentProcessor {
 
-    boolean processPayment(PaymentMethod method, double amount) {
+    public boolean processPayment(PaymentMethod method, BigDecimal amount) {
 
-            if (!(amount > 0)) {
+            if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
                 System.out.println("Rejected: amount must be greater than R0");
                 return false;
             }
 
-            boolean success = method.processPayment(amount);
+            boolean success = method.processPayment(amount.doubleValue());
 
             if (success) {
                 System.out.println("Payment successful via " + method.getPaymentType());

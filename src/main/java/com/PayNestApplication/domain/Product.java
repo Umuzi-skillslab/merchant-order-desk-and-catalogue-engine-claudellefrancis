@@ -1,14 +1,16 @@
 package com.PayNestApplication.domain;
 
+import java.math.BigDecimal;
+
 public class Product {
 
     private final int id;
     private final String name;
-    private final double price;
+    private final BigDecimal price;
 
-    public Product(int id, String name, double price) {
+    public Product(int id, String name, BigDecimal price) {
 
-        if (price < 0) {
+        if (price.compareTo(BigDecimal.ZERO) < 0) {
             throw new IllegalArgumentException("Price cannot be negative");
         }
 
@@ -25,7 +27,7 @@ public class Product {
         return name;
     }
 
-    public double getPrice() {
+    public BigDecimal getPrice() {
         return price;
     }
 

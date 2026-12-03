@@ -2,6 +2,7 @@ package com.PayNestApplication.domain;
 
 import com.PayNestApplication.payment.PaymentMethod;
 import com.PayNestApplication.payment.PaymentProcessor;
+import java.math.BigDecimal;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,10 +29,10 @@ public class Order {
         items.add(orderItem);
     }
 
-    public double calculateTotal() {
-        double total = 0.0;
+    public BigDecimal calculateTotal() {
+        BigDecimal total = BigDecimal.ZERO;
         for (OrderItem item : items) {
-            total = total + item.calculateTotal();
+            total = total.add(BigDecimal.valueOf(item.calculateTotal()));
         }
         return total;
     }
@@ -71,7 +72,7 @@ public class Order {
             throw new IllegalStateException("Cannot checkout an empty order");
         }
 
-        double grandTotal = calculateTotal();
+        BigDecimal grandTotal = calculateTotal();
 
         boolean paymentSuccessful = new PaymentProcessor().processPayment(paymentMethod, grandTotal);
 

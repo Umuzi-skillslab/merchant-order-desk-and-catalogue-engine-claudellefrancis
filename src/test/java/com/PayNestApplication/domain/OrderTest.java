@@ -57,4 +57,26 @@ class OrderTest {
         assertEquals(0, freeProduct.getPrice());
     }
 
+    @Test
+void shouldNotAllowProductWithNegativePriceToBeAddedToOrder() {
+
+    Customer customer = new Customer(
+            1,
+            "Claudelle Francis",
+            "claudelle.francis@umuzi.org"
+    );
+
+    Order order = new Order(1, customer);
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> {
+                Product product =
+                        new Product(1, "Invalid Product", -100);
+
+                order.addItem(product, 1);
+            }
+    );
+}
+
 }

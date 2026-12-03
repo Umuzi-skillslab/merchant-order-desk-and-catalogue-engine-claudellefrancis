@@ -3,6 +3,7 @@ package com.PayNestApplication.domain;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class OrderTest {
 
@@ -31,6 +32,14 @@ class OrderTest {
 
         assertEquals(20500, order.calculateTotal());
 
+    }
+
+    @Test
+    void shouldRejectNegativePrice() {
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> new Product(1, "Invalid Product", -100));
+
+        assertEquals("Price cannot be negative", exception.getMessage());
     }
 
 }

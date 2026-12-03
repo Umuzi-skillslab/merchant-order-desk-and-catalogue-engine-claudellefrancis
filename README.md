@@ -215,7 +215,7 @@ Before running the application, ensure that you have installed:
 ### Clone the Repository
 
 ```bash
-git clone <your-github-repository-url>
+git clone <https://github.com/Umuzi-skillslab/merchant-order-desk-and-catalogue-engine-claudellefrancis.git>
 ```
 
 Navigate into the project directory:

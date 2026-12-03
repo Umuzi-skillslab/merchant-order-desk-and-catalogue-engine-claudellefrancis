@@ -14,16 +14,19 @@ public class CardPayment implements PaymentMethod {
     }
 
     @Override
-    public boolean processPayment(BigDecimal amount) {
-        System.out.println(label() + "Processing card payment for amount R " + rands(amount));
+    public boolean processPayment(double amount) {
 
-        if(amount.compareTo(limitPerPayment) > 0) {
-            System.out.println(label() + "Payment declined: Amount exceeds the limit of R " + rands(amount)
-                    + " is above the limit of R " + rands(limitPerPayment));
+        BigDecimal paymentAmount = BigDecimal.valueOf(amount);
+
+        System.out.println(label() + "Processing card payment for amount R " + rands(paymentAmount));
+
+        if(paymentAmount.compareTo(limitPerPayment) > 0) {
+            System.out.println(label() + "Payment declined: Amount exceeds the limit");
+
             return false;
         }
 
-        System.out.println(label() + "Payment approved: R " + rands(amount));
+        System.out.println(label() + "Payment approved: R " + rands(paymentAmount));
         return true;
     }
 

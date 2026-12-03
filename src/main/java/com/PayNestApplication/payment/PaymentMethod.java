@@ -1,10 +1,8 @@
 package com.PayNestApplication.payment;
 
-import java.math.BigDecimal;
-
 public interface PaymentMethod {
 
-    public boolean processPayment(BigDecimal amount);
+    public boolean processPayment(double amount);
 
     String getPaymentType();
 

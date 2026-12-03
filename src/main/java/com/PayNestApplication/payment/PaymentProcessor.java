@@ -4,6 +4,11 @@ public class PaymentProcessor {
 
     public boolean processPayment(PaymentMethod method, double amount) {
 
+        if (!(amount > 0)) {
+            System.out.println("Rejected: amount must be greater than R0.00");
+            return false;
+        }
+
         boolean success = method.processPayment(amount);
 
         if (success) {

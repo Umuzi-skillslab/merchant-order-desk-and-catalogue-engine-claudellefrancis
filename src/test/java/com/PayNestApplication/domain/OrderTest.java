@@ -42,4 +42,19 @@ class OrderTest {
         assertEquals("Price cannot be negative", exception.getMessage());
     }
 
+    @Test
+    void shouldAllowPositivePrice() {
+        Product product = new Product(1,
+                "Keyboard",
+                0.01);
+
+        assertEquals(0.01, product.getPrice());
+    }
+
+    @Test void shouldAllowZeroPrice() {
+        Product freeProduct = new Product(1, "Free Sample", 0);
+
+        assertEquals(0, freeProduct.getPrice());
+    }
+
 }

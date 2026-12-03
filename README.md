@@ -108,9 +108,9 @@ PayNest currently supports four payment implementations:
 | Payment Method | Class |
 |---|---|
 | Card | CardPayment |
-| Electronic Funds Transfer | EftPayment |
-| Digital Wallet | WalletPayment |
-| Buy Now, Pay Later | PayflexPayment |
+| EftPayment |
+| WalletPayment |
+| PayflexPayment |
 
 Each class implements the `PaymentMethod` interface and provides its own payment-processing behaviour.
 
@@ -177,15 +177,15 @@ This approach reduces code duplication, improves maintainability and makes the a
 
 The application is designed to support additional payment methods without modifying the existing order calculation or checkout architecture.
 
-For example, a new Buy Now, Pay Later payment implementation can be introduced by creating a class that implements `PaymentMethod`.
+For example, a new Payflex payment implementation can be introduced by creating a class that implements `PaymentMethod`.
 
 ```java
-public class BuyNowPayLaterPayment implements PaymentMethod {
+public class PayflexPayment implements PaymentMethod {
 
     @Override
     public boolean processPayment(double amount) {
         System.out.println(
-            "Processing Buy Now, Pay Later payment of R"
+            "Processing Payflex payment for R "
             + String.format("%.0f", amount)
         );
 
@@ -194,7 +194,7 @@ public class BuyNowPayLaterPayment implements PaymentMethod {
 
     @Override
     public String getPaymentType() {
-        return "BUY NOW PAY LATER";
+        return "Payflex";
     }
 }
 ```

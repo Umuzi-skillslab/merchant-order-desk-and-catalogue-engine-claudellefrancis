@@ -1,21 +1,23 @@
 package com.PayNestApplication.payment;
 
-public class CardPayment implements PaymentMethod {
-    private final double limitPerPayment;
+import java.math.BigDecimal;
 
-    CardPayment(double limitPerPayment) {
+public class CardPayment implements PaymentMethod {
+    private final BigDecimal limitPerPayment;
+
+    CardPayment(BigDecimal limitPerPayment) {
         this.limitPerPayment = limitPerPayment;
     }
 
-    private String rands(double amount) {
+    private String rands(BigDecimal amount) {
         return String.format(java.util.Locale.ROOT, "%.2f", amount);
     }
 
     @Override
-    public boolean processPayment(double amount) {
+    public boolean processPayment(BigDecimal amount) {
         System.out.println(label() + "Processing card payment for amount R " + rands(amount));
 
-        if(amount > limitPerPayment) {
+        if(amount.compareTo(limitPerPayment) > 0) {
             System.out.println(label() + "Payment declined: Amount exceeds the limit of R " + rands(amount)
                     + " is above the limit of R " + rands(limitPerPayment));
             return false;

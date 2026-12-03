@@ -1,5 +1,7 @@
 package com.PayNestApplication.domain;
 
+import java.math.BigDecimal;
+
 public class OrderItem {
 
     private final Product product;
@@ -13,8 +15,9 @@ public class OrderItem {
         this.quantity = quantity;
     }
 
-    public double calculateTotal() {
-        return product.getPrice() * quantity;
+    public BigDecimal calculateTotal() {
+        return product.getPrice()
+        .multiply(BigDecimal.valueOf(quantity));
     }
 
     public Product getProduct() {

@@ -54,7 +54,7 @@ class PaymentMethodTest {
     void testPayflexPayment() {
         Order order = createOrder();
 
-        PaymentMethod paymentMethod = new PayflexPayment();
+        PaymentMethod paymentMethod = new Payfle();
 
         boolean result = order.checkout(paymentMethod);
 

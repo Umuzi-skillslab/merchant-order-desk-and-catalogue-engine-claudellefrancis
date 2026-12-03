@@ -32,7 +32,7 @@ public class Order {
     public BigDecimal calculateTotal() {
         BigDecimal total = BigDecimal.ZERO;
         for (OrderItem item : items) {
-            total = total.add(BigDecimal.valueOf(item.calculateTotal().doubleValue()));
+            total = total.add(item.calculateTotal());
         }
         return total;
     }

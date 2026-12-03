@@ -9,6 +9,9 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+
 class PaymentMethodTest {
 
     @Test
@@ -16,7 +19,17 @@ class PaymentMethodTest {
 
         Order order = createOrder();
 
-        PaymentMethod paymentMethod = new CardPayment();
+        PaymentMethod paymentMethod = new PaymentMethod() {
+            @Override
+            public boolean processPayment(double amount) {
+                return true;
+            }
+
+            @Override
+            public String getPaymentType() {
+                return "CARD";
+            }
+        };
 
         boolean result = order.checkout(paymentMethod);
 
@@ -35,6 +48,18 @@ class PaymentMethodTest {
 
         assertTrue(result);
         assertEquals("WALLET", paymentMethod.getPaymentType());
+    }
+
+    @Test
+    void testPayflexPayment() {
+        Order order = createOrder();
+
+        PaymentMethod paymentMethod = new PayflexPayment();
+
+        boolean result = order.checkout(paymentMethod);
+
+        assertTrue(result);
+        assertEquals("PAYFLEX", paymentMethod.getPaymentType());
     }
 
     @Test
@@ -62,6 +87,49 @@ class PaymentMethodTest {
 
         assertFalse(result);
     }
+
+    @Test
+void shouldPrintSuccessMessageAfterSuccessfulPayment() {
+
+    Customer customer =
+            new Customer(1, "Claudelle Francis",
+                    "claudelle.francis@umuzi.org");
+
+    Order order = new Order(1, customer);
+
+    order.addItem(
+            new Product(1, "Monitor", 5000),
+            1
+    );
+
+    PaymentMethod paymentMethod = new PaymentMethod() {
+        @Override
+        public boolean processPayment(double amount) {
+            return true;
+        }
+
+        @Override
+        public String getPaymentType() {
+            return "TEST";
+        }
+    };
+
+    ByteArrayOutputStream output =
+            new ByteArrayOutputStream();
+
+    System.setOut(new PrintStream(output));
+
+    order.checkout(paymentMethod);
+
+    String consoleOutput = output.toString();
+
+    assertTrue(
+            consoleOutput.contains(
+                    "ORDER COMPLETED SUCCESSFULLY!"
+            )
+    );
+}
+
 
     private Order createOrder() {
 

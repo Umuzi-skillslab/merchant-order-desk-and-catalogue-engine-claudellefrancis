@@ -1,5 +1,10 @@
 package com.PayNestApplication.providers;
 
-public class PaymentProvider {
-    
+public enum PaymentProvider {
+
+    CARD,
+    EFT,
+    WALLET,
+    PAYFLEX
+
 }

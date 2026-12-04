@@ -2,22 +2,21 @@ package com.PayNestApplication.rules;
 
 import com.PayNestApplication.domain.Transaction;
 import com.PayNestApplication.providers.PaymentProvider;
-import com.PayNestApplication.payment.PayflexPayment;
 
-public class FallbackRule implements RoutingRule {
+public class FallbackRule extends AbstractRoutingRule {
 
-    @Override
-    public int getPriority() {
-        return Integer.MAX_VALUE;
+    public FallbackRule() {
+        super(Integer.MAX_VALUE);
     }
 
+    @Override
     public boolean matches(Transaction transaction) {
         return true;
     }
 
     @Override
     public PaymentProvider selectProvider() {
-        return PaymentProvider.values()[0];
+        return PaymentProvider.PAYFLEX;
     }
 
     @Override

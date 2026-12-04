@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import java.math.BigDecimal;
 
 class OrderTest {
 
@@ -18,26 +19,26 @@ class OrderTest {
                 new Order(1, customer);
 
         Product monitor =
-                new Product(1, "Monitor", 5000);
+                new Product(1, "Monitor", BigDecimal.valueOf(5000));
 
         Product iPad =
-                new Product(2, "iPad", 15000);
+                new Product(2, "iPad", BigDecimal.valueOf(15000));
 
         Product keyboard =
-                new Product(3, "Keyboard", 500);
+                new Product(3, "Keyboard", BigDecimal.valueOf(500));
 
         order.addItem(monitor, 1);
         order.addItem(iPad, 1);
         order.addItem(keyboard, 1);
 
-        assertEquals(20500, order.calculateTotal());
+        assertEquals(BigDecimal.valueOf(20500), order.calculateTotal());
 
     }
 
     @Test
     void shouldRejectNegativePrice() {
 
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> new Product(1, "Invalid Product", -100));
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> new Product(1, "Invalid Product", BigDecimal.valueOf(-100)));
 
         assertEquals("Price cannot be negative", exception.getMessage());
     }
@@ -46,15 +47,15 @@ class OrderTest {
     void shouldAllowPositivePrice() {
         Product product = new Product(1,
                 "Keyboard",
-                0.01);
+                BigDecimal.ONE);
 
-        assertEquals(0.01, product.getPrice());
+        assertEquals(BigDecimal.ONE, product.getPrice());
     }
 
     @Test void shouldAllowZeroPrice() {
-        Product freeProduct = new Product(1, "Free Sample", 0);
+        Product freeProduct = new Product(1, "Free Sample", BigDecimal.ZERO);
 
-        assertEquals(0, freeProduct.getPrice());
+        assertEquals(BigDecimal.ZERO, freeProduct.getPrice());
     }
 
     @Test
@@ -72,7 +73,7 @@ void shouldNotAllowProductWithNegativePriceToBeAddedToOrder() {
             IllegalArgumentException.class,
             () -> {
                 Product product =
-                        new Product(1, "Invalid Product", -100);
+                        new Product(1, "Invalid Product", BigDecimal.valueOf(-100));
 
                 order.addItem(product, 1);
             }

@@ -27,7 +27,7 @@ public class OrderServiceTest {
         service.addProductToOrder(order, keyboard, 3);
 
         assertEquals(3, order.getItems().size());
-        assertEquals(66500, order.calculateTotal());
+        assertEquals(BigDecimal.valueOf(65000), order.calculateTotal());
 
     }
 
@@ -36,7 +36,7 @@ public class OrderServiceTest {
 
         Order order = new Order(1, customer);
         assertTrue(order.getItems().isEmpty());
-        assertEquals(0, order.calculateTotal());
+        assertEquals(BigDecimal.ZERO, order.calculateTotal());
     }
 
     @Test

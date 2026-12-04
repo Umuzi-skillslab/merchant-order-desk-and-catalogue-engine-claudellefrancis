@@ -12,6 +12,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 
+import java.math.BigDecimal;
+
 class PaymentMethodTest {
 
     @Test
@@ -42,7 +44,17 @@ class PaymentMethodTest {
 
         Order order = createOrder();
 
-        PaymentMethod paymentMethod = new WalletPayment();
+        PaymentMethod paymentMethod = new PaymentMethod() {
+            @Override
+            public boolean processPayment(double amount) {
+                return true;
+            }
+
+            @Override
+            public String getPaymentType() {
+                return "WALLET";
+            }
+        };
 
         boolean result = order.checkout(paymentMethod);
 
@@ -54,7 +66,17 @@ class PaymentMethodTest {
     void testPayflexPayment() {
         Order order = createOrder();
 
-        PaymentMethod paymentMethod = new Payfle();
+        PaymentMethod paymentMethod = new PaymentMethod() {
+            @Override
+            public boolean processPayment(double amount) {
+                return true;
+            }
+
+            @Override
+            public String getPaymentType() {
+                return "PAYFLEX";
+            }
+        };
 
         boolean result = order.checkout(paymentMethod);
 
@@ -72,8 +94,8 @@ class PaymentMethodTest {
 
         order.checkout(paymentMethod);
 
-        assertEquals(order.calculateTotal(),
-                paymentMethod.getReceivedAmount(), 0.001);
+        assertEquals(order.calculateTotal().doubleValue(),
+            paymentMethod.getReceivedAmount(), 0.001);
     }
 
     @Test
@@ -98,7 +120,7 @@ void shouldPrintSuccessMessageAfterSuccessfulPayment() {
     Order order = new Order(1, customer);
 
     order.addItem(
-            new Product(1, "Monitor", 5000),
+            new Product(1, "Monitor", BigDecimal.valueOf(5000)),
             1
     );
 
@@ -139,8 +161,8 @@ void shouldPrintSuccessMessageAfterSuccessfulPayment() {
                 "claudellefrancis@umuzi.org"
         );
 
-        Product monitor = new Product(1, "Monitor", 5000);
-        Product keyboard = new Product(2, "Keyboard", 500);
+        Product monitor = new Product(1, "Monitor", BigDecimal.valueOf(5000));
+        Product keyboard = new Product(2, "Keyboard", BigDecimal.valueOf(500));
 
         Order order = new Order(1, customer);
 

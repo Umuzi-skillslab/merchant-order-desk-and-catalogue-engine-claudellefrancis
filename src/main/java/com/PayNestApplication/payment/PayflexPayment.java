@@ -4,6 +4,11 @@ public class PayflexPayment implements PaymentMethod {
 
     private final double availableCredit;
 
+    @Override
+    public String getPaymentType() {
+        return "Payflex";
+    }
+
     public PayflexPayment(double availableCredit) {
         this.availableCredit = availableCredit;
     }
@@ -25,10 +30,5 @@ public class PayflexPayment implements PaymentMethod {
 
             System.out.println(label() + " Approved ");
             return true;
-        }
-
-        @Override
-        public String getPaymentType() {
-            return "WALLET";
         }
 }

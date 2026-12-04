@@ -30,7 +30,9 @@ public class Order {
     }
 
     public BigDecimal calculateTotal() {
+
         BigDecimal total = BigDecimal.ZERO;
+
         for (OrderItem item : items) {
             total = total.add(item.calculateTotal());
         }

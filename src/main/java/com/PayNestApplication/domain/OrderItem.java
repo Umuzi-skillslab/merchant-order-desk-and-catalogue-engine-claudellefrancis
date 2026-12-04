@@ -17,7 +17,7 @@ public class OrderItem {
 
     public BigDecimal calculateTotal() {
         return product.getPrice()
-        .multiply(BigDecimal.valueOf(quantity));
+                        .multiply(BigDecimal.valueOf(quantity));
     }
 
     public Product getProduct() {

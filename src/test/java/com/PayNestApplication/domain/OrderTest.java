@@ -9,7 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.List;
 
 class OrderTest {
 
@@ -105,47 +104,29 @@ void shouldReturnHighRiskForLargeTransaction() {
 }
 
 @Test
-void shouldReturnMediumRiskForThreeRecentTransactions() {
-
-    Instant now = Instant.now();
-
-    Transaction recentTransaction =
-            new Transaction(
-                    BigDecimal.valueOf(1000),
-                    "ABSA",
-                    now.minusSeconds(60)
-            );
-
-    TransactionHistory history =
-            bankIdentifier -> List.of(
-                    recentTransaction,
-                    recentTransaction,
-                    recentTransaction
-            );
+void shouldReturnMediumRiskForMediumTransaction() {
 
     BasicRiskEvaluator evaluator =
-            new BasicRiskEvaluator(history);
+            new BasicRiskEvaluator();
 
-    Transaction currentTransaction =
+    Transaction transaction =
             new Transaction(
-                    BigDecimal.valueOf(500),
+                    BigDecimal.valueOf(20000),
                     "ABSA",
-                    now
+                    Instant.now()
             );
 
     assertEquals(
             RiskLevel.MEDIUM,
-            evaluator.evaluate(currentTransaction)
+            evaluator.evaluate(transaction)
     );
 }
 
 @Test
 void shouldReturnLowRiskForLowTransaction() {
 
-        TransactionHistory history = new TransactionHistory();
-
     BasicRiskEvaluator evaluator =
-            new BasicRiskEvaluator(history);
+            new BasicRiskEvaluator();
 
     Transaction transaction =
             new Transaction(

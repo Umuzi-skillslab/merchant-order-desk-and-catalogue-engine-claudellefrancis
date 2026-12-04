@@ -7,6 +7,8 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.math.BigDecimal;
+
 public class OrderServiceTest {
 
     @Test
@@ -15,13 +17,13 @@ public class OrderServiceTest {
         OrderService service = new OrderService();
         Order order = service.createOrder(1, customer);
 
-        Product monitor = new Product(1, "Monitor", 5000);
+        Product monitor = new Product(1, "Monitor", BigDecimal.valueOf(5000));
         service.addProductToOrder(order, monitor, 1);
 
-        Product iPad = new Product(3, "iPad", 15000);
+        Product iPad = new Product(3, "iPad", BigDecimal.valueOf(15000));
         service.addProductToOrder(order, iPad, 4);
 
-        Product keyboard = new Product(3, "Keyboard", 500);
+        Product keyboard = new Product(3, "Keyboard", BigDecimal.valueOf(500));
         service.addProductToOrder(order, keyboard, 3);
 
         assertEquals(3, order.getItems().size());
@@ -39,6 +41,7 @@ public class OrderServiceTest {
 
     @Test
     void shouldRejectNegativePrice() {
-        assertThrows(IllegalArgumentException.class, () -> new Product(1, "Invalid Product", -100));
+        assertThrows(IllegalArgumentException.class,
+            () -> new Product(1, "Invalid Product", BigDecimal.valueOf(-100)));
     }
 }

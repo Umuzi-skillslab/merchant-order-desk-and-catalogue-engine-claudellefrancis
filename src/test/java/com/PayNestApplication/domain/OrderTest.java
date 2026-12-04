@@ -2,9 +2,14 @@ package com.PayNestApplication.domain;
 
 import org.junit.jupiter.api.Test;
 
+import com.PayNestApplication.risk.BasicRiskEvaluator;
+import com.PayNestApplication.risk.RiskLevel;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
 
 class OrderTest {
 
@@ -80,4 +85,78 @@ void shouldNotAllowProductWithNegativePriceToBeAddedToOrder() {
     );
 }
 
+@Test
+void shouldReturnHighRiskForLargeTransaction() {
+
+    BasicRiskEvaluator evaluator =
+            new BasicRiskEvaluator();
+
+    Transaction transaction =
+            new Transaction(
+                    BigDecimal.valueOf(60000),
+                    "ABSA",
+                    Instant.now()
+            );
+
+    assertEquals(
+            RiskLevel.HIGH,
+            evaluator.evaluate(transaction)
+    );
+}
+
+@Test
+void shouldReturnMediumRiskForThreeRecentTransactions() {
+
+    Instant now = Instant.now();
+
+    Transaction recentTransaction =
+            new Transaction(
+                    BigDecimal.valueOf(1000),
+                    "ABSA",
+                    now.minusSeconds(60)
+            );
+
+    TransactionHistory history =
+            bankIdentifier -> List.of(
+                    recentTransaction,
+                    recentTransaction,
+                    recentTransaction
+            );
+
+    BasicRiskEvaluator evaluator =
+            new BasicRiskEvaluator(history);
+
+    Transaction currentTransaction =
+            new Transaction(
+                    BigDecimal.valueOf(500),
+                    "ABSA",
+                    now
+            );
+
+    assertEquals(
+            RiskLevel.MEDIUM,
+            evaluator.evaluate(currentTransaction)
+    );
+}
+
+@Test
+void shouldReturnLowRiskForLowTransaction() {
+
+        TransactionHistory history = new TransactionHistory();
+
+    BasicRiskEvaluator evaluator =
+            new BasicRiskEvaluator(history);
+
+    Transaction transaction =
+            new Transaction(
+                    BigDecimal.valueOf(500),
+                    "ABSA",
+                    Instant.now()
+            );
+
+    assertEquals(
+            RiskLevel.LOW,
+            evaluator.evaluate(transaction)
+    );
+}
 }

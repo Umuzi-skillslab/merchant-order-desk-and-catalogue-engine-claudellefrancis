@@ -99,6 +99,27 @@ class PaymentMethodTest {
     }
 
     @Test
+    void shouldMatchAmountRoutingRule() {
+
+    }
+
+    @Test
+    void shouldMatchBankSupportRule() {
+
+    }
+
+    @Test
+    void shouldUseFallbackRule() {
+
+    }
+
+    @Test
+    void shouldLogRouteDecision() {
+
+    }
+
+
+    @Test
     void testFailedPayment() {
 
         Order order = createOrder();

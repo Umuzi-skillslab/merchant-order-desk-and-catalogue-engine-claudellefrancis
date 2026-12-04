@@ -1,5 +1,9 @@
 package com.PayNestApplication.risk;
 
-public class RiskLevel {
-    
+public enum RiskLevel {
+
+    LOW,
+    MEDIUM,
+    HIGH
+
 }

@@ -1,5 +1,8 @@
 package com.PayNestApplication.risk;
 
-public class RiskEvaluator {
-    
+import com.PayNestApplication.domain.Transaction;
+
+public interface RiskEvaluator {
+
+    RiskLevel evaluate(Transaction transaction);
 }

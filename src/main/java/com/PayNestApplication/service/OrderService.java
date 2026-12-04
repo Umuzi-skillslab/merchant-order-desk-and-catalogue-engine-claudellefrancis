@@ -3,6 +3,7 @@ package com.PayNestApplication.service;
 import com.PayNestApplication.domain.Customer;
 import com.PayNestApplication.domain.Order;
 import com.PayNestApplication.domain.Product;
+import java.math.BigDecimal;
 
 public class OrderService {
 
@@ -16,7 +17,7 @@ public class OrderService {
         throw new IllegalArgumentException("Product cannot be null");
     }
 
-    if (product.getPrice() < 0) {
+    if (product.getPrice().compareTo(BigDecimal.ZERO) < 0) {
         throw new IllegalArgumentException("Product price cannot be negative");
     }
 

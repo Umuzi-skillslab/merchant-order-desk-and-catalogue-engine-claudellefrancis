@@ -2,20 +2,22 @@ package com.PayNestApplication.rules;
 
 import com.PayNestApplication.domain.Transaction;
 import com.PayNestApplication.providers.PaymentProvider;
-
-import java.math.BigDecimal;
+import com.PayNestApplication.config.RoutingConfig;
 
 public class AmountRoutingRule extends AbstractRoutingRule {
 
-    public AmountRoutingRule() {
+    private final RoutingConfig config;
+
+    public AmountRoutingRule(RoutingConfig config) {
         super(1);
+        this.config = config;
     }
 
     @Override
     public boolean matches(Transaction transaction) {
 
         return transaction.getAmount()
-                .compareTo(BigDecimal.valueOf(10000)) > 0;
+                .compareTo(config.getAmountThreshold()) > 0;
     }
 
     @Override

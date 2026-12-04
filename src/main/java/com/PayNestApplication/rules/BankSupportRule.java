@@ -1,11 +1,23 @@
 package com.PayNestApplication.rules;
 
-import com.PayNestApplication.providers.PaymentProvider;
+import com.PayNestApplication.config.RoutingConfig;
 import com.PayNestApplication.domain.Transaction;
+import com.PayNestApplication.providers.PaymentProvider;
 
 public class BankSupportRule extends AbstractRoutingRule {
-    public BankSupportRule() {
+
+    private final RoutingConfig config;
+
+    public BankSupportRule(RoutingConfig config) {
         super(2);
+        this.config = config;
+    }
+
+    @Override
+    public boolean matches(Transaction transaction) {
+
+        return config.getSupportedBanks()
+                .contains(transaction.getBankIdentifier());
     }
 
     @Override
@@ -14,17 +26,12 @@ public class BankSupportRule extends AbstractRoutingRule {
     }
 
     @Override
-    public boolean matches(Transaction transaction) {
-        return true;
-    }
-
-    @Override
     public String getReason() {
-        return "Bank support is required";
+        return "Bank supported by configured provider";
     }
 
     @Override
     public String getRuleName() {
-        return "BankSupportRule";
+        return "BANK_SUPPORT_RULE";
     }
- }
+}

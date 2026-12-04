@@ -2,7 +2,22 @@ package com.PayNestApplication.risk;
 
 import com.PayNestApplication.domain.Transaction;
 
-public interface RiskEvaluator {
+import java.math.BigDecimal;
 
-    RiskLevel evaluate(Transaction transaction);
+public class RiskEvaluator {
+
+    public RiskLevel evaluate(Transaction transaction) {
+
+        BigDecimal amount = transaction.getAmount();
+
+        if (amount.compareTo(BigDecimal.valueOf(50000)) >= 0) {
+            return RiskLevel.HIGH;
+        }
+
+        if (amount.compareTo(BigDecimal.valueOf(10000)) >= 0) {
+            return RiskLevel.MEDIUM;
+        }
+
+        return RiskLevel.LOW;
+    }
 }

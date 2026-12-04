@@ -4,7 +4,9 @@ package com.PayNestApplication.payment;
 import com.PayNestApplication.domain.Customer;
 import com.PayNestApplication.domain.Order;
 import com.PayNestApplication.domain.Product;
-
+import com.PayNestApplication.domain.Transaction;
+import com.PayNestApplication.rules.AmountRoutingRule;
+import com.PayNestApplication.rules.BankSupportRule;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -13,6 +15,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 
 import java.math.BigDecimal;
+import java.time.Instant;
+
+import java.util.Set;
+import com.PayNestApplication.config.RoutingConfig;
 
 class PaymentMethodTest {
 
@@ -97,27 +103,6 @@ class PaymentMethodTest {
         assertEquals(order.calculateTotal().doubleValue(),
             paymentMethod.getReceivedAmount(), 0.001);
     }
-
-    @Test
-    void shouldMatchAmountRoutingRule() {
-
-    }
-
-    @Test
-    void shouldMatchBankSupportRule() {
-
-    }
-
-    @Test
-    void shouldUseFallbackRule() {
-
-    }
-
-    @Test
-    void shouldLogRouteDecision() {
-
-    }
-
 
     @Test
     void testFailedPayment() {
@@ -229,4 +214,50 @@ void shouldPrintSuccessMessageAfterSuccessfulPayment() {
             return "FAILED PAYMENT";
         }
     }
+
+@Test
+void shouldRouteLowAmountTransaction() {
+
+    Transaction transaction =
+            new Transaction(
+                    BigDecimal.valueOf(500),
+                    "ABSA",
+                    Instant.now()
+            );
+
+    RoutingConfig config =
+            new RoutingConfig(
+                    BigDecimal.valueOf(1000),
+                    Set.of("ABSA", "FNB")
+            );
+
+    AmountRoutingRule amountRule =
+            new AmountRoutingRule(config);
+
+    assertFalse(
+            amountRule.matches(transaction)
+    );
+}
+
+@Test
+void shouldRejectUnsupportedBank() {
+
+    Transaction transaction =
+            new Transaction(
+                    BigDecimal.valueOf(5000),
+                    "UNSUPPORTED_BANK",
+                    Instant.now()
+            );
+
+    RoutingConfig config =
+            new RoutingConfig(
+                    BigDecimal.valueOf(1000),
+                    Set.of("ABSA", "FNB")
+            );
+
+    BankSupportRule bankRule =
+            new BankSupportRule(config);
+
+    assertFalse(bankRule.matches(transaction));
+}
 }

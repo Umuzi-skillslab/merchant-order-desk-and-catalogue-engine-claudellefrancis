@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-public class DefaultRoutingEngine {
+public class DefaultRoutingEngine implements RoutingEngine {
 
     private final List<RoutingRule> rules;
 
@@ -18,6 +18,7 @@ public class DefaultRoutingEngine {
                 .toList();
     }
 
+    @Override
     public RouteDecision route(Transaction transaction) {
 
         List<String> appliedRules = new ArrayList<>();

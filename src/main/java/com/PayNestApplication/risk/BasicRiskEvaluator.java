@@ -4,7 +4,7 @@ import com.PayNestApplication.domain.Transaction;
 import java.math.BigDecimal;
 
 public class BasicRiskEvaluator
-        implements RiskEvaluator {
+        extends RiskEvaluator {
 
     @Override
     public RiskLevel evaluate(

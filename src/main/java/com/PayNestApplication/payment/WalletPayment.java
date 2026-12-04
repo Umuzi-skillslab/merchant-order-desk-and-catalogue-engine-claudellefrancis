@@ -18,7 +18,7 @@ public class WalletPayment implements PaymentMethod {
             if (amount > balance) {
                 System.out.println(label() + " Declined: R" + rands(amount)
                         + " is more than the balance of R" + rands(balance));
-                return false; // balance is left untouched on a decline
+                return false;
             }
             balance -= amount;
             System.out.println(label() + " Paid. Remaining balance: R" + rands(balance));

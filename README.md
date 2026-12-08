@@ -264,10 +264,10 @@ The project includes the following test classes:
 
 ### Test Results
 
-The project successfully passed all six unit tests.
+The project successfully passed all 27 unit tests.
 
 ```text
-Tests run: 6
+Tests run: 27
 Failures: 0
 Errors: 0
 Skipped: 0
@@ -312,6 +312,57 @@ Possible improvements for future versions include:
 - Transaction tracking and payment history.
 - A graphical user interface for customers.
 - More comprehensive automated testing.
+
+## Routing Design
+
+A `DefaultRoutingEngine` decides which payment rail carries each attempt. Each decision is a `RouteDecision` with the chosen provider, a reason, the rules checked and a `fallbackUsed` flag.
+
+### Order of evaluation
+
+Lower priority numbers run first. Priorities must be unique; the engine rejects duplicates when it is built, so no tie-break is hidden.
+
+| Step | Name | Applies when | Outcome |
+|---|---|---|---|
+| Gate | `BANK_SUPPORT_GATE` | bank is not in `supportedBanks` | no provider, `fallbackUsed=false`, stop |
+| 1 | `AMOUNT_ROUTING_RULE` | bank supported, amount > `amountThreshold`, EFT available | EFT |
+| 2 | `BANK_SUPPORT_RULE` | bank supported, CARD available | CARD |
+| MAX | `DEFAULT_FALLBACK_RULE` | bank supported, PAYFLEX available, no primary rail qualified | PAYFLEX, `fallbackUsed=true` |
+
+If nothing matches for a supported bank, the decision has no provider and `fallbackUsed=false`.
+
+### Configuration (`RoutingConfig`)
+
+| Value | Placeholder used | Meaning |
+|---|---|---|
+| `amountThreshold` | 10000 | amounts strictly above this use EFT |
+| `supportedBanks` | ABSA, FNB | banks that may receive a provider |
+| `railProviders` | CARD and PAYFLEX on Provider A; EFT on Provider B | processor carrying each rail; a rail is available only when its processor is available |
+
+Risk tiers (`BasicRiskEvaluator`): amount ≥ 50000 is HIGH, amount ≥ 10000 is MEDIUM, otherwise LOW. If the same bank has at least 3 attempts within 10 minutes (including this one), the tier is raised one level, capped at HIGH.
+
+### Decision traces
+
+**1. Low amount, supported bank**
+
+Input: 500, ABSA, CARD available.
+Rules checked: `BANK_SUPPORT_GATE` (pass), `AMOUNT_ROUTING_RULE` (no: 500 is not above 10000), `BANK_SUPPORT_RULE` (yes).
+Result: CARD via Provider A, `fallbackUsed=false`.
+
+**2. Unsupported bank**
+
+Input: 25000, BANK_Z.
+Rules checked: `BANK_SUPPORT_GATE` (fail).
+Result: no provider, `fallbackUsed=false`, reason "Bank BANK_Z is not in the supported bank set; no provider routed".
+
+**3. Fallback**
+
+Input: 500, ABSA, CARD on an unavailable processor, PAYFLEX available.
+Rules checked: `BANK_SUPPORT_GATE` (pass), `AMOUNT_ROUTING_RULE` (no), `BANK_SUPPORT_RULE` (no: CARD unavailable), `DEFAULT_FALLBACK_RULE` (yes).
+Result: PAYFLEX, `fallbackUsed=true`, reason "Bank ABSA is supported but no primary rail qualified; PAYFLEX fallback used".
+
+### Running the routing tests
+
+The routing tests are in `PaymentMethodTest` and the risk tests are in `OrderTest`. Run them with `mvn clean test`. Each routed decision is printed once as a `[ROUTING_DECISION]` line.
 
 ## Limitations
 

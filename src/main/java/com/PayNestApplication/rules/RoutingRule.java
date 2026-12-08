@@ -13,5 +13,9 @@ public interface RoutingRule {
 
     String getRuleName();
 
-    String getReason();
+    String getReason(Transaction transaction);
+
+    default boolean isFallback() {
+        return false;
+    }
 }

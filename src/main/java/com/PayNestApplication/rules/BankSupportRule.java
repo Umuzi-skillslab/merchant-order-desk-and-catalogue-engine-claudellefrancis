@@ -33,7 +33,7 @@ public class BankSupportRule extends AbstractRoutingRule {
         + " is supported and CARD rail is available";
     }
 
-    @Override
+      @Override
     public String getRuleName() {
         return "BANK_SUPPORT_RULE";
     }

@@ -6,18 +6,20 @@ import com.PayNestApplication.providers.PaymentProvider;
 
 public class BankSupportRule extends AbstractRoutingRule {
 
+    public static final int PRIORITY = 2;
+
     private final RoutingConfig config;
 
     public BankSupportRule(RoutingConfig config) {
-        super(2);
+        super(PRIORITY);
         this.config = config;
     }
 
     @Override
     public boolean matches(Transaction transaction) {
 
-        return config.getSupportedBanks()
-                .contains(transaction.getBankIdentifier());
+        return config.getSupportedBanks(transaction.getBankIdentifier())
+                && config.isRailAvailable(PaymentProvider.CARD);
     }
 
     @Override
@@ -26,8 +28,9 @@ public class BankSupportRule extends AbstractRoutingRule {
     }
 
     @Override
-    public String getReason() {
-        return "Bank supported by configured provider";
+    public String getReason(Transaction transaction) {
+        return "Bank " + transaction.getBankIdentifier()
+        + " is supported and CARD rail is available";
     }
 
     @Override

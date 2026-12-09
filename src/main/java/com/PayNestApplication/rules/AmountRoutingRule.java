@@ -21,6 +21,7 @@ public class AmountRoutingRule extends AbstractRoutingRule {
         return config.isSupportedBank((transaction.getBankIdentifier())
     )           && transaction.getAmount().compareTo(config.        getAmountThreshold()) > 0
                 && config.isRailAvailable(PaymentProvider.EFT);
+    }
 
     @Override
     public PaymentProvider selectProvider() {

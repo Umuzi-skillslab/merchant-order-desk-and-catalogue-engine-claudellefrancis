@@ -27,7 +27,6 @@ public class DefaultRoutingEngine implements RoutingEngine {
             if (priority == sorted.get(i - 1).getPriority()) {
                 throw new IllegalArgumentException(
                     "Duplicate routing priority " + priority);
-                )
             }
         }
 

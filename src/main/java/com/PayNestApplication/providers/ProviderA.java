@@ -4,6 +4,10 @@ public class ProviderA
         extends BasePaymentProvider {
 
     public ProviderA() {
-        super("Provider A", true);
+        this(true);
+    }
+
+    public ProviderA(boolean available) {
+        super("Provider A", available);
     }
 }

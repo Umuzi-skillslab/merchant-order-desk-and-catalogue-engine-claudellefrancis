@@ -6,7 +6,7 @@ public class PayflexPayment implements PaymentMethod {
 
     @Override
     public String getPaymentType() {
-        return "Payflex";
+        return "PAYFLEX";
     }
 
     public PayflexPayment(double availableCredit) {

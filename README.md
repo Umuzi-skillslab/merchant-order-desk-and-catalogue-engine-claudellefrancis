@@ -47,19 +47,47 @@ unified-checkout-across-payment-rails/
     │               ├── app/
     │               │   └── PayNestApplication.java
     │               │
+    |               |__ config/
+    |               |   └── RoutingConfig.java
+    |               |
     │               ├── domain/
     │               │   ├── Customer.java
     │               │   ├── Order.java
     │               │   ├── OrderItem.java
     │               │   └── Product.java
+    |               |   └── Transaction.java
     │               │
     │               ├── payment/
-    │               │   ├── PaymentMethod.java
-    │               │   ├── PaymentProcessor.java
     │               │   ├── CardPayment.java
     │               │   ├── EftPayment.java
-    │               │   ├── WalletPayment.java
-    │               │   └── PayflexPayment.java
+    │               │   ├── PayflexPayment.java
+    │               │   ├── PaymentMethod.java
+    │               │   ├── PaymentProcessor.java
+    │               │   └── WalletPayment.java
+    |               |
+    |               ├── providers/
+    │               │   ├── BasePaymentProvider.java
+    |               |   ├── PaymentProvider.java
+    │               │   ├── ProviderA.java
+    │               │   └── ProviderB.java
+    |               |
+    |               ├── risk/
+    │               │   ├── BasicRiskEvaluator.java
+    |               |   ├── RiskEvaluator.java
+    │               │   └── RiskLevel.java
+    |               |
+    |               ├── routing/
+    │               │   ├── DecisionLogger.java
+    |               |   ├── DefaultRoutingEngine.java
+    │               │   ├── RouteDecision.java
+    |               |   └── RoutingEngine.java
+    |               |
+    |               ├── rules/
+    │               │   ├── AbstractRoutingRule.java
+    |               |   ├── AmountRoutingRule.java
+    │               │   ├── BankSupportRule.java
+    |               |   ├── FallbackRule.java
+    |               |   └── RoutingRule.java
     │               │
     │               └── service/
     │                   └── OrderService.java
@@ -114,8 +142,6 @@ PayNest currently supports four payment implementations:
 
 Each class implements the `PaymentMethod` interface and provides its own payment-processing behaviour.
 
-The current implementations simulate successful payments by returning `true`. They do not connect to external payment gateways or process real financial transactions.
-
 ### 3. PaymentProcessor
 
 The `PaymentProcessor` class provides a central point for processing payments.
@@ -164,7 +190,7 @@ order.checkout(paymentMethod);
 To use another payment method, the implementation can simply be changed:
 
 ```java
-PaymentMethod paymentMethod = new WalletPayment();
+PaymentMethod paymentMethod = new WalletPayment(10000);
 
 order.checkout(paymentMethod);
 ```
@@ -179,24 +205,40 @@ The application is designed to support additional payment methods without modify
 
 For example, a new Payflex payment implementation can be introduced by creating a class that implements `PaymentMethod`.
 
+The Payflex payment will decline when there are insufficient funds in the credit balance.
+
 ```java
 public class PayflexPayment implements PaymentMethod {
 
-    @Override
-    public boolean processPayment(double amount) {
-        System.out.println(
-            "Processing Payflex payment for R "
-            + String.format("%.0f", amount)
-        );
-
-        return true;
-    }
+    private final double availableCredit;
 
     @Override
     public String getPaymentType() {
-        return "Payflex";
+        return "PAYFLEX";
     }
-}
+
+    public PayflexPayment(double availableCredit) {
+        this.availableCredit = availableCredit;
+    }
+
+    private static String rands(double amount) {
+        return String.format("%.2f", amount);
+    }
+
+     @Override
+        public boolean processPayment(double amount) {
+            System.out.println(label() + " Processing Payflex payment for R" + rands(amount));
+            if (amount > availableCredit) {
+                System.out.println(
+                    "[PAYFLEX] Declined: Insufficient credit"
+                );
+
+                return false;
+            }
+
+            System.out.println(label() + " Approved ");
+            return true;
+        }
 ```
 
 The new implementation can then be selected in the application without changing the existing order calculation or generic payment processor.
@@ -264,10 +306,10 @@ The project includes the following test classes:
 
 ### Test Results
 
-The project successfully passed all 27 unit tests.
+The project successfully passed all 23 unit tests.
 
 ```text
-Tests run: 27
+Tests run: 23
 Failures: 0
 Errors: 0
 Skipped: 0
@@ -370,6 +412,8 @@ This project is a demonstration of a unified payment architecture.
 
 All payment implementations currently simulate payment outcomes. No real banking transactions, payment gateway integrations or external financial services are connected.
 
+The routing engine is used just by tests.
+
 ## Conclusion
 
 PayNest demonstrates how interfaces, abstraction and polymorphism can be used to build a flexible and maintainable checkout system.
@@ -378,7 +422,7 @@ By introducing a common payment interface, the application allows different paym
 
 This design reduces dependency on individual payment implementations and makes it easier to introduce new payment options without changing the existing order calculation and payment-processing structure.
 
-The successful execution of all six JUnit tests confirms that the implemented functionality works as expected.
+The successful execution of all twenty-three JUnit tests confirms that the implemented functionality works as expected.
 
 ---
 

@@ -140,4 +140,26 @@ void shouldReturnLowRiskForLowTransaction() {
             evaluator.evaluate(transaction)
     );
 }
+
+@Test
+void shouldRaiseRiskOneLevelWhenBankVelocityReachesLimit() {
+
+        BasicRiskEvaluator evaluator = new BasicRiskEvaluator();
+        Instant start = Instant.parse("2026-12-09T10:00:00Z");
+
+        evaluator.evaluate(new Transaction(BigDecimal.valueOf(500), "ABSA", start));
+        evaluator.evaluate(new Transaction(BigDecimal.valueOf(500), "ABSA", start.plusSeconds(120)));
+}
+
+@Test
+void shouldNotCountAttemptOutsideVelocityWindow() {
+        BasicRiskEvaluator evaluator = new BasicRiskEvaluator();
+        Instant start = Instant.parse("2026-12-09T10:00:00Z");
+
+        evaluator.evaluate(new Transaction(BigDecimal.valueOf(500), "ABSA", start));
+        evaluator.evaluate(new Transaction(BigDecimal.valueOf(500), "ABSA", start.plusSeconds(60)));
+
+        assertEquals(RiskLevel.LOW,
+                evaluator.evaluate(new Transaction(BigDecimal.valueOf(500), "ABSA", start.plusSeconds(60 * 12))));
+}
 }

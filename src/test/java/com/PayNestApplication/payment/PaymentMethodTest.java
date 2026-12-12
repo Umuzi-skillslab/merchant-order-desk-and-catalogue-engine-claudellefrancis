@@ -19,6 +19,7 @@ import com.PayNestApplication.providers.PaymentProvider;
 import com.PayNestApplication.providers.ProviderA;
 import com.PayNestApplication.providers.ProviderB;
 import com.PayNestApplication.risk.RiskLevel;
+import com.PayNestApplication.risk.BasicRiskEvaluator;
 import com.PayNestApplication.rules.AmountRoutingRule;
 import com.PayNestApplication.rules.BankSupportRule;
 import com.PayNestApplication.rules.FallbackRule;
@@ -96,11 +97,10 @@ class PaymentMethodTest {
     // ---- Routing engine decisions (threshold 10000; supported banks ABSA, FNB) ----
 
     private static DefaultRoutingEngine engineFor(RoutingConfig config) {
-        return new DefaultRoutingEngine(config, List.of(
+        return new DefaultRoutingEngine(config, new BasicRiskEvaluator(), List.of(
                 new AmountRoutingRule(config),
                 new BankSupportRule(config),
-                new FallbackRule(config),
-                new RiskLevel(config)));
+                new FallbackRule(config)));
     }
 
     private static Transaction txn(String amount, String bank) {
@@ -114,6 +114,7 @@ class PaymentMethodTest {
 
         assertEquals(PaymentProvider.CARD, decision.getProvider());
         assertFalse(decision.isFallback());
+        assertEquals(RiskLevel.LOW, decision.getRiskLevel());
         assertEquals(List.of("BANK_SUPPORT_GATE", "AMOUNT_ROUTING_RULE", "BANK_SUPPORT_RULE"),
                 decision.getAppliedRules());
     }
@@ -125,6 +126,7 @@ class PaymentMethodTest {
 
         assertEquals(PaymentProvider.EFT, decision.getProvider());
         assertFalse(decision.isFallback());
+        assertEquals(RiskLevel.MEDIUM, decision.getRiskLevel());
         assertEquals(List.of("BANK_SUPPORT_GATE", "AMOUNT_ROUTING_RULE"),
                 decision.getAppliedRules());
     }
@@ -136,6 +138,7 @@ class PaymentMethodTest {
 
         assertNull(decision.getProvider());
         assertFalse(decision.isFallback());
+        assertEquals(RiskLevel.MEDIUM, decision.getRiskLevel());
         assertTrue(decision.getReason().contains("BANK_Z"));
         assertEquals(List.of("BANK_SUPPORT_GATE"), decision.getAppliedRules());
     }
@@ -181,7 +184,7 @@ class PaymentMethodTest {
         RoutingConfig config = RoutingConfig.defaultConfig();
 
         assertThrows(IllegalArgumentException.class, () ->
-                new DefaultRoutingEngine(config, List.of(
+                new DefaultRoutingEngine(config, new BasicRiskEvaluator(), List.of(
                         new AmountRoutingRule(config),
                         new AmountRoutingRule(config))));
     }
@@ -191,5 +194,12 @@ class PaymentMethodTest {
         PaymentMethod payment = new PayflexPayment(1000.00);
 
         assertEquals("[PAYFLEX]", payment.label());
+    }
+
+    @Test
+    void shouldRecordHighRiskOnDecisionForLargeAmount() {
+        RouteDecision decision = engineFor(RoutingConfig.defaultConfig()).route(txn("60000", "ABSA"));
+
+        assertEquals(RiskLevel.HIGH, decision.getRiskLevel());
     }
 }

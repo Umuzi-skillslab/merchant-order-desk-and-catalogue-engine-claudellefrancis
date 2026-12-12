@@ -1,38 +1,44 @@
 package com.PayNestApplication.payment;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 public class WalletPayment implements PaymentMethod {
 
     private BigDecimal balance;
 
-    WalletPayment(BigDecimal openingBalance) {
-        this.balance = openingBalance;
+    private static BigDecimal toMoney(double amount) {
+        return BigDecimal.valueOf(amount).setScale(2, RoundingMode.HALF_UP);
     }
 
-    private static String rands(double amount) {
-        return String.format("%.2f", amount);
+    WalletPayment(double openingBalance) {
+        this.balance = toMoney(openingBalance);
     }
 
      @Override
         public boolean processPayment(double amount) {
-            System.out.println(label() + " Processing Wallet Payment of R" + rands(amount));
-            if (BigDecimal.valueOf(amount).compareTo(balance) > 0) {
-                System.out.println(label() + " Payment Failed: R" + rands(amount)
-                        + " is more than the balance of R" + rands(balance.doubleValue()));
+
+            BigDecimal payment = toMoney(amount);
+
+            System.out.println(label() + " Processing Wallet Payment of R" + payment.toPlainString());
+
+            if (payment.compareTo(balance) > 0) {
+                System.out.println(label() + " Payment Failed: R" + payment.toPlainString() + " is more than the balance of R" + balance.toPlainString());
                 return false;
             }
-            balance = balance.subtract(BigDecimal.valueOf(amount));
-            System.out.println(label() + " Payment Successful. Remaining balance: R" + rands(balance.doubleValue()));
+
+            balance = balance.subtract(payment);
+            System.out.println(label() + " Payment Successful. Remaining balance: R" + balance.toPlainString());
             return true;
         }
 
-        double getBalance() {
-            return balance.doubleValue();
+        BigDecimal getBalance() {
+            return balance;
         }
 
         @Override
         public String getPaymentType() {
             return "WALLET";
         }
+
 }

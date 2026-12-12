@@ -18,8 +18,8 @@ public class BankSupportRule extends AbstractRoutingRule {
     @Override
     public boolean matches(Transaction transaction) {
 
-        return config.getSupportedBanks().contains(transaction.getBankIdentifier())
-                && config.isRailAvailable(PaymentProvider.CARD);
+        return config.isSupportedBank(transaction.getBankIdentifier())
+        && config.isRailAvailable(PaymentProvider.CARD);
     }
 
     @Override

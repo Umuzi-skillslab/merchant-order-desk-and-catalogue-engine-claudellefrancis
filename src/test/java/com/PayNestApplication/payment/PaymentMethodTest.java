@@ -18,6 +18,7 @@ import com.PayNestApplication.domain.Transaction;
 import com.PayNestApplication.providers.PaymentProvider;
 import com.PayNestApplication.providers.ProviderA;
 import com.PayNestApplication.providers.ProviderB;
+import com.PayNestApplication.risk.RiskLevel;
 import com.PayNestApplication.rules.AmountRoutingRule;
 import com.PayNestApplication.rules.BankSupportRule;
 import com.PayNestApplication.rules.FallbackRule;
@@ -98,7 +99,8 @@ class PaymentMethodTest {
         return new DefaultRoutingEngine(config, List.of(
                 new AmountRoutingRule(config),
                 new BankSupportRule(config),
-                new FallbackRule(config)));
+                new FallbackRule(config),
+                new RiskLevel(config)));
     }
 
     private static Transaction txn(String amount, String bank) {

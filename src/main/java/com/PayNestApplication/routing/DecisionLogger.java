@@ -15,6 +15,7 @@ public final class DecisionLogger {
                 "[ROUTING_DECISION] "
                         + "amount=" + transaction.getAmount()
                         + ", bank=" + transaction.getBankIdentifier()
+                        + ", risk=" + decision.getRiskLevel()
                         + ", provider=" + decision.getProvider()
                         + ", fallback=" + decision.isFallback()
                         + ", reason=" + decision.getReason()

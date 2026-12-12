@@ -404,7 +404,9 @@ Result: PAYFLEX, `fallbackUsed=true`, reason "Bank ABSA is supported but no prim
 
 ### Running the routing tests
 
-The routing tests are in `PaymentMethodTest` and the risk tests are in `OrderTest`. Run them with `mvn clean test`. Each routed decision is printed once as a `[ROUTING_DECISION]` line.
+[ROUTING_DECISION] amount=500, bank=ABSA, risk=LOW, provider=CARD, fallback=false, reason=Bank ABSA is supported and CARD rail is available, rules=[BANK_SUPPORT_GATE, AMOUNT_ROUTING_RULE, BANK_SUPPORT_RULE].
+
+Risk is evaluated once per attempt, before the bank gate. This means that an unsupported bank still gets a risk level, and the velocity history counts every attempt.
 
 ## Limitations
 

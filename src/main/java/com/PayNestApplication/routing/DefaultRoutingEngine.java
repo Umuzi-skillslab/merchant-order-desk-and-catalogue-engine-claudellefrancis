@@ -61,7 +61,7 @@ public class DefaultRoutingEngine implements RoutingEngine {
             }
         }
 
-        return finish(transaction, new RouteDecision(null, "Bank " + bank + " is supported but no rail qualified: " + " EFT, CARD and PAYFLEX are unavailable or did not match ", appliedRules, false, risk)
+                return finish(transaction, new RouteDecision(null, "Bank " + bank + " is supported but no rail qualified: EFT, CARD and PAYFLEX are unavailable or did not match", appliedRules, false, risk)
         );
     }
 

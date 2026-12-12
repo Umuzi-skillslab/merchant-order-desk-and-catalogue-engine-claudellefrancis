@@ -183,4 +183,11 @@ class PaymentMethodTest {
                         new AmountRoutingRule(config),
                         new AmountRoutingRule(config))));
     }
+
+    @Test
+    void shouldReturnCorrectPayflexLabel() {
+        PaymentMethod payment = new PayflexPayment(1000.00);
+
+        assertEquals("[PAYFLEX]", payment.label());
+    }
 }

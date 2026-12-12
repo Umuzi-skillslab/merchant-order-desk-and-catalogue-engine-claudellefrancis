@@ -40,19 +40,21 @@ public class Order {
     }
 
     public void printSummary() {
-        System.out.println("Order Summary");
-        System.out.println("================================");
+
+        System.out.println("===============TAX INVOICE===================");
+
+        System.out.println("Customer: " + customer.getId());
         System.out.println("Customer: " + customer.getName());
         System.out.println("Email: " + customer.getEmail());
-        System.out.println("================================");
+        System.out.println("=============================================");
         System.out.println("Order ID: " + id);
         System.out.println("Items:");
         for (OrderItem item : items) {
-            System.out.println("- " + item.getProduct().getName() + " x" + item.getQuantity() + " - R" + String.format("%.0f", item.calculateTotal()));
+            System.out.println(item.getProduct().getId() + "- " + item.getProduct().getName() + " x" + item.getQuantity() + " - R" + String.format("%.0f", item.calculateTotal()));
         }
-        System.out.println("================================");
+        System.out.println("=============================================");
         System.out.println("Total: R" + String.format("%.0f", calculateTotal()));
-        System.out.println("================================");
+        System.out.println("=============================================");
 
     }
 

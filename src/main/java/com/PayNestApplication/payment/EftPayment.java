@@ -9,11 +9,11 @@ public class EftPayment implements PaymentMethod {
 
     @Override
     public boolean processPayment(double amount) {
-        System.out.println(label() + "Processing EFT payment");
+        System.out.println(label( ) + " Processing EFT payment");
 
         if(bankReference == null ||
             bankReference.isBlank()) {
-            System.out.println(label() + "[EFT] Failed: Missing bank reference");
+            System.out.println(label() + " Failed: Missing bank reference");
 
             return false;
         }

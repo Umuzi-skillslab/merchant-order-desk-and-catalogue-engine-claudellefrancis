@@ -18,15 +18,15 @@ public class CardPayment implements PaymentMethod {
 
         BigDecimal paymentAmount = BigDecimal.valueOf(amount);
 
-        System.out.println(label() + " Processing card payment for amount R " + rands(paymentAmount));
+        System.out.println(label() + " Processing Card Payment of R " + rands(paymentAmount));
 
         if(paymentAmount.compareTo(limitPerPayment) > 0) {
-            System.out.println(label() + " Payment declined: Amount exceeds the limit");
+            System.out.println(label() + " Payment Failed: Amount exceeds the limit");
 
             return false;
         }
 
-        System.out.println(label() + " Payment approved: R " + rands(paymentAmount));
+        System.out.println(label() + " Payment Successful: R " + rands(paymentAmount));
         return true;
     }
 

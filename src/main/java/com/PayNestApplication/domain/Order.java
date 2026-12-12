@@ -43,14 +43,14 @@ public class Order {
 
         System.out.println("===============TAX INVOICE===================");
 
-        System.out.println("Customer: " + customer.getId());
+        System.out.println("Customer: " + customer.getFormattedId());
         System.out.println("Customer: " + customer.getName());
         System.out.println("Email: " + customer.getEmail());
         System.out.println("=============================================");
-        System.out.println("Order ID: " + id);
+        System.out.println("Order ID: " + getFormattedId());
         System.out.println("Items:");
         for (OrderItem item : items) {
-            System.out.println(item.getProduct().getId() + "- " + item.getProduct().getName() + " x" + item.getQuantity() + " - R" + String.format("%.0f", item.calculateTotal()));
+            System.out.println(item.getProduct().getFormattedId() + "- " + item.getProduct().getName() + " x" + item.getQuantity() + " - R" + String.format("%.0f", item.calculateTotal()));
         }
         System.out.println("=============================================");
         System.out.println("Total: R" + String.format("%.0f", calculateTotal()));
@@ -60,6 +60,10 @@ public class Order {
 
     public int getId() {
         return id;
+    }
+
+    public String getFormattedId() {
+        return String.format("ORD-%04d", id);
     }
 
     public Customer getCustomer() {
@@ -83,7 +87,7 @@ public class Order {
         if (paymentSuccessful) {
         System.out.println("================================");
         System.out.println("ORDER COMPLETED SUCCESSFULLY!");
-        System.out.println("Order ID: " + id);
+        System.out.println("Order ID: " + getFormattedId());
         System.out.println("Payment Method: " + paymentMethod.getPaymentType());
         System.out.println("Grand Total: R" + String.format("%.0f", grandTotal));
         System.out.println("================================");

@@ -19,16 +19,16 @@ public class PayflexPayment implements PaymentMethod {
 
      @Override
         public boolean processPayment(double amount) {
-            System.out.println(label() + " Processing Payflex payment for R" + rands(amount));
+            System.out.println(label() + " Processing Payflex Payment of R" + rands(amount));
             if (amount > availableCredit) {
                 System.out.println(
-                    "[PAYFLEX] Declined: Insufficient credit"
+                    label() + "Payment Failed: Insufficient Credit - Credit Balance " + availableCredit
                 );
 
                 return false;
             }
 
-            System.out.println(label() + " Approved ");
+            System.out.println(label() + " Payment Successful ");
             return true;
         }
 }

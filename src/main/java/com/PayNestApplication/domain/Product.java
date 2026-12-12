@@ -23,6 +23,10 @@ public class Product {
         return id;
     }
 
+    public String getFormattedId() {
+        return String.format("PROD-%04d", id);
+    }
+
     public String getName() {
         return name;
     }
@@ -30,5 +34,4 @@ public class Product {
     public BigDecimal getPrice() {
         return price;
     }
-
 }

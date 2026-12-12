@@ -14,14 +14,14 @@ public class WalletPayment implements PaymentMethod {
 
      @Override
         public boolean processPayment(double amount) {
-            System.out.println(label() + " Processing wallet payment for R" + rands(amount));
+            System.out.println(label() + " Processing Wallet Payment of R" + rands(amount));
             if (amount > balance) {
-                System.out.println(label() + " Declined: R" + rands(amount)
+                System.out.println(label() + " Payment Failed: R" + rands(amount)
                         + " is more than the balance of R" + rands(balance));
                 return false;
             }
             balance -= amount;
-            System.out.println(label() + " Paid. Remaining balance: R" + rands(balance));
+            System.out.println(label() + " Payment Successful. Remaining balance: R" + rands(balance));
             return true;
         }
 

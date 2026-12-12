@@ -16,6 +16,10 @@ public class Customer {
         return id;
     }
 
+    public String getFormattedId() {
+        return String.format("CUST-%04d", id);
+    }
+
     public String getName() {
         return name;
     }

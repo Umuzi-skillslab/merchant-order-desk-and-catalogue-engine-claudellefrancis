@@ -1,5 +1,7 @@
 package com.PayNestApplication.payment;
 
+import java.math.BigDecimal;
+
 public class EftPayment implements PaymentMethod {
     private final String bankReference;
 
@@ -9,17 +11,20 @@ public class EftPayment implements PaymentMethod {
 
     @Override
     public boolean processPayment(double amount) {
-        System.out.println(label( ) + " Processing EFT payment");
+
+        BigDecimal paymentAmount = BigDecimal.valueOf(amount);
+
+        System.out.println(label() + " Processing EFT payment of R " + paymentAmount);
 
         if(bankReference == null ||
             bankReference.isBlank()) {
-            System.out.println(label() + " Failed: Missing bank reference");
+            System.out.println(label() + " Payment Failed: Missing bank reference");
 
             return false;
         }
 
         System.out.println(
-            "[EFT] Payment Successful"
+            label() + " Payment Successful"
         );
 
         return true;

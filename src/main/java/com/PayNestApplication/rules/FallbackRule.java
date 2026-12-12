@@ -18,7 +18,15 @@ public class FallbackRule extends AbstractRoutingRule {
     @Override
     public boolean matches(Transaction transaction) {
         return config.isSupportedBank(transaction.getBankIdentifier())
+        && !primaryRailQualifies(transaction)
                 && config.isRailAvailable(PaymentProvider.PAYFLEX);
+    }
+
+    private boolean primaryRailQualifies(Transaction transaction) {
+        boolean cardQualifies = config.isRailAvailable(PaymentProvider.CARD);
+        boolean eftQualifies = transaction.getAmount().compareTo(config.getAmountThreshold()) > 0
+            && config.isRailAvailable(PaymentProvider.EFT);
+        return cardQualifies || eftQualifies;
     }
 
     @Override

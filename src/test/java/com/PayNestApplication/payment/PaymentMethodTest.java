@@ -202,4 +202,12 @@ class PaymentMethodTest {
 
         assertEquals(RiskLevel.HIGH, decision.getRiskLevel());
     }
+
+    @Test
+void fallbackRuleDoesNotMatchWhenCardQualifies() {
+    RoutingConfig config = RoutingConfig.defaultConfig(); // CARD and PAYFLEX both available
+    FallbackRule rule = new FallbackRule(config);
+
+    assertFalse(rule.matches(txn("500", "ABSA")));
+}
 }

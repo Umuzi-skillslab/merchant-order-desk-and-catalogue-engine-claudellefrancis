@@ -1,8 +1,10 @@
 package com.PayNestApplication.payment;
 
+import java.math.BigDecimal;
+
 public class PayflexPayment implements PaymentMethod {
 
-    private final double availableCredit;
+    private final BigDecimal availableCredit;
 
     @Override
     public String getPaymentType() {
@@ -10,7 +12,7 @@ public class PayflexPayment implements PaymentMethod {
     }
 
     public PayflexPayment(double availableCredit) {
-        this.availableCredit = availableCredit;
+        this.availableCredit = BigDecimal.valueOf(availableCredit);
     }
 
     private static String rands(double amount) {
@@ -20,7 +22,7 @@ public class PayflexPayment implements PaymentMethod {
      @Override
         public boolean processPayment(double amount) {
             System.out.println(label() + " Processing Payflex Payment of R" + rands(amount));
-            if (amount > availableCredit) {
+            if (BigDecimal.valueOf(amount).compareTo(availableCredit) > 0) {
                 System.out.println(
                     label() + "Payment Failed: Insufficient Credit - Credit Balance " + availableCredit
                 );

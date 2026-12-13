@@ -10,15 +10,32 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-
+/**
+ * The routing engine. For each attempt it:
+ * <ol>
+ *   <li>evaluates the risk level once, before any routing step;</li>
+ *   <li>applies the bank gate: an unsupported bank gets no provider and {@code fallbackUsed=false};</li>
+ *   <li>runs the rules in ascending priority order and uses the first match;</li>
+ *   <li>if nothing matches, returns no provider with {@code fallbackUsed=false}.</li>
+ * </ol>
+ * Each returned decision is logged once through {@link DecisionLogger}.
+ * Duplicate priorities are rejected when the engine is built, so there is no hidden tie-break.
+ */
 public class DefaultRoutingEngine implements RoutingEngine {
 
+    /** The name recorded in {@code appliedRules} when the bank gate runs. */
     static final String BANK_GATE_NAME = "BANK_SUPPORT_GATE";
 
     private final RoutingConfig config;
     private final RiskEvaluator riskEvaluator;
     private final List<RoutingRule> rules;
 
+    /**
+     * @param config        the policy used for the bank gate and rail availability
+     * @param riskEvaluator the evaluator that gives each attempt its risk level
+     * @param rules         the routing rules; they are sorted by priority when the engine is built
+     * @throws IllegalArgumentException if two rules share a priority
+     */
     public DefaultRoutingEngine(RoutingConfig config, RiskEvaluator riskEvaluator, List<RoutingRule> rules) {
 
         this.config = config;
@@ -39,6 +56,12 @@ public class DefaultRoutingEngine implements RoutingEngine {
         this.rules = sorted;
     }
 
+    /**
+     * Routes one attempt. The risk evaluator is called exactly once per attempt, because it records the attempt.
+     *
+     * @param transaction the attempt to route
+     * @return the decision, including the rules checked in order and the risk level
+     */
     @Override
     public RouteDecision route(Transaction transaction) {
 
@@ -65,6 +88,13 @@ public class DefaultRoutingEngine implements RoutingEngine {
         );
     }
 
+    /**
+     * Logs a completed decision exactly once and returns it.
+     *
+     * @param transaction the attempt that was routed
+     * @param routeDecision the decision to log and return
+     * @return the same decision
+     */
     private static RouteDecision finish(Transaction transaction, RouteDecision routeDecision) {
         DecisionLogger.log(transaction, routeDecision);
         return routeDecision;

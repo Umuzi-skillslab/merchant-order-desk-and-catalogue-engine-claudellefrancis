@@ -1,12 +1,20 @@
 package com.PayNestApplication.providers;
 
+/**
+ * Simulated processor "Provider A". In the default policy it carries the CARD and PAYFLEX rails.
+ * Use the {@code available} flag to simulate an outage when demonstrating routing.
+ */
 public class ProviderA
         extends BasePaymentProvider {
 
-    public ProviderA() {
+/** Creates an available Provider A. */
+public ProviderA() {
         this(true);
     }
 
+    /**
+     * @param available {@code false} simulates an outage, so every rail on this processor is unavailable
+     */
     public ProviderA(boolean available) {
         super("Provider A", available);
     }

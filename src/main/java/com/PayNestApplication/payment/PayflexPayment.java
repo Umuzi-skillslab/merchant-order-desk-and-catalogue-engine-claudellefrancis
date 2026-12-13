@@ -16,8 +16,8 @@ public class PayflexPayment implements PaymentMethod {
         return "PAYFLEX";
     }
 
-     @Override
-        public boolean processPayment(double amount) {
+    @Override
+    public boolean processPayment(double amount) {
 
             BigDecimal payment = toMoney(amount);
 

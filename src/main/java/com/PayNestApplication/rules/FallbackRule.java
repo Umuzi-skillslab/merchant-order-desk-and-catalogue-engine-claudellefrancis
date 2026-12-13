@@ -32,10 +32,11 @@ public class FallbackRule extends AbstractRoutingRule {
      * @param transaction the attempt being routed
      * @return {@code true} when the bank is supported, no primary rail qualifies and PAYFLEX is available
      */
+
     @Override
     public boolean matches(Transaction transaction) {
         return config.isSupportedBank(transaction.getBankIdentifier())
-        && !primaryRailQualifies(transaction)
+                && !config.isPrimaryRailQualified(transaction.getAmount())
                 && config.isRailAvailable(PaymentProvider.PAYFLEX);
     }
 

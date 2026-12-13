@@ -28,11 +28,11 @@ public class BankSupportRule extends AbstractRoutingRule {
      * @param transaction the attempt being routed
      * @return {@code true} when the bank is supported and the CARD rail is available
      */
+
     @Override
     public boolean matches(Transaction transaction) {
-
         return config.isSupportedBank(transaction.getBankIdentifier())
-        && config.isRailAvailable(PaymentProvider.CARD);
+                && config.isCardQualified();
     }
 
     /** @return {@link PaymentProvider#CARD} */

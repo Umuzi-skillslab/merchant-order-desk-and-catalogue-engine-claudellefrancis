@@ -8,6 +8,19 @@ import com.PayNestApplication.payment.PayflexPayment;
 
 import java.math.BigDecimal;
 
+/**
+ * Entry point for the PayNest application.
+ *
+ * Demonstrates customer orders, payment processing,
+ * transaction routing, and risk evaluation.
+ *
+ * The application uses sample data to demonstrate
+ * its functionality.
+ *
+ * @author Claudelle Francis
+ * @version 1.0
+ */
+
 public class PayNestApplication {
 
     public static void main(String[] args) {

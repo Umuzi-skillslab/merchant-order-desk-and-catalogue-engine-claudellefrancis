@@ -6,7 +6,7 @@ PayNest is a Java-based checkout application that demonstrates how a single orde
 
 The project implements a unified payment system using **interfaces and polymorphism**, allowing customers to complete an order using different payment rails without changing the underlying order calculation or checkout logic.
 
-The application builds on the existing order management functionality and introduces a flexible payment architecture that can accommodate additional payment methods with minimal changes to the existing code.
+On top of the payment architecture, a **routing and risk layer** decides which payment rail carries each transaction, and records every decision in a structured audit line.
 
 ## Project Objectives
 
@@ -16,9 +16,11 @@ The main objectives of this project are to:
 - Support multiple payment methods through a unified checkout process.
 - Apply polymorphism to process payments without depending on specific payment implementations.
 - Calculate the order grand total using existing order and order-item calculations.
+- Route each transaction to a payment rail using configurable rules, with a bank gate and an explicit fallback.
+- Assess the risk of each transaction from stated inputs: amount thresholds and recent attempts per bank.
+- Record every routing decision so that it can be reviewed.
 - Handle successful and unsuccessful payment outcomes.
-- Demonstrate the flexibility of the system by allowing new payment methods to be added without modifying the core checkout logic.
-- Use JUnit 5 to test payment processing and order calculations.
+- Use JUnit 5 to test payment processing, routing, risk and order calculations.
 
 ## Technologies Used
 
@@ -47,15 +49,15 @@ unified-checkout-across-payment-rails/
     │               ├── app/
     │               │   └── PayNestApplication.java
     │               │
-    |               |__ config/
-    |               |   └── RoutingConfig.java
-    |               |
+    │               ├── config/
+    │               │   └── RoutingConfig.java
+    │               │
     │               ├── domain/
     │               │   ├── Customer.java
     │               │   ├── Order.java
     │               │   ├── OrderItem.java
-    │               │   └── Product.java
-    |               |   └── Transaction.java
+    │               │   ├── Product.java
+    │               │   └── Transaction.java
     │               │
     │               ├── payment/
     │               │   ├── CardPayment.java
@@ -64,30 +66,30 @@ unified-checkout-across-payment-rails/
     │               │   ├── PaymentMethod.java
     │               │   ├── PaymentProcessor.java
     │               │   └── WalletPayment.java
-    |               |
-    |               ├── providers/
+    │               │
+    │               ├── providers/
     │               │   ├── BasePaymentProvider.java
-    |               |   ├── PaymentProvider.java
+    │               │   ├── PaymentProvider.java
     │               │   ├── ProviderA.java
     │               │   └── ProviderB.java
-    |               |
-    |               ├── risk/
+    │               │
+    │               ├── risk/
     │               │   ├── BasicRiskEvaluator.java
-    |               |   ├── RiskEvaluator.java
+    │               │   ├── RiskEvaluator.java
     │               │   └── RiskLevel.java
-    |               |
-    |               ├── routing/
+    │               │
+    │               ├── routing/
     │               │   ├── DecisionLogger.java
-    |               |   ├── DefaultRoutingEngine.java
+    │               │   ├── DefaultRoutingEngine.java
     │               │   ├── RouteDecision.java
-    |               |   └── RoutingEngine.java
-    |               |
-    |               ├── rules/
+    │               │   └── RoutingEngine.java
+    │               │
+    │               ├── rules/
     │               │   ├── AbstractRoutingRule.java
-    |               |   ├── AmountRoutingRule.java
+    │               │   ├── AmountRoutingRule.java
     │               │   ├── BankSupportRule.java
-    |               |   ├── FallbackRule.java
-    |               |   └── RoutingRule.java
+    │               │   ├── FallbackRule.java
+    │               │   └── RoutingRule.java
     │               │
     │               └── service/
     │                   └── OrderService.java
@@ -102,6 +104,12 @@ unified-checkout-across-payment-rails/
                     │
                     ├── payment/
                     │   └── PaymentMethodTest.java
+                    │
+                    ├── risk/
+                    │   └── BasicRiskEvaluatorTest.java
+                    │
+                    ├── routing/
+                    │   └── DefaultRoutingEngineTest.java
                     │
                     └── service/
                         └── OrderServiceTest.java
@@ -182,13 +190,12 @@ Instead of creating separate checkout methods for card, EFT, wallet and Payflex 
 For example:
 
 ```java
-
 PaymentMethod paymentMethod = new PayflexPayment(5000.00);
 
 order.checkout(paymentMethod);
 ```
 
-The same checkout method works with both implementations.
+The same checkout method works with every implementation of `PaymentMethod`.
 
 This approach reduces code duplication, improves maintainability and makes the application easier to extend.
 
@@ -196,48 +203,27 @@ This approach reduces code duplication, improves maintainability and makes the a
 
 The application is designed to support additional payment methods without modifying the existing order calculation or checkout architecture.
 
-For example, a new Payflex payment implementation can be introduced by creating a class that implements `PaymentMethod`.
-
-The Payflex payment will decline when there are insufficient funds in the credit balance.
+To add a payment method, create a class that implements `PaymentMethod`:
 
 ```java
-public class PayflexPayment implements PaymentMethod {
+public class ExamplePayment implements PaymentMethod {
 
-    private final BigDecimal availableCredit;
-
-    public PayflexPayment(double availableCredit) {
-        this.availableCredit = toMoney(availableCredit);
+    @Override
+    public boolean processPayment(double amount) {
+        // Return true when the payment succeeds, false when it fails.
+        return true;
     }
 
     @Override
     public String getPaymentType() {
-        return "PAYFLEX";
+        return "EXAMPLE";
     }
-
-     @Override
-        public boolean processPayment(double amount) {
-
-            BigDecimal payment = toMoney(amount);
-
-            System.out.println(label() + " Processing Payflex Payment of R" + payment.toPlainString());
-
-            if (payment.compareTo(availableCredit) > 0) {
-                System.out.println(label() + " Payment Failed: Insufficient Credit");
-
-                return false;
-            }
-
-            System.out.println(label() + " Payment Successful ");
-            return true;
-        }
-
-        private static BigDecimal toMoney(double value) {
-            return BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP);
-        }
 }
 ```
 
 The new implementation can then be selected in the application without changing the existing order calculation or generic payment processor.
+
+If the new method should also be routed automatically, it needs a rail in `PaymentProvider`, a mapping in `RoutingConfig.railProviders`, and a rule with its own priority. See the routing design section below.
 
 ## Getting Started
 
@@ -253,7 +239,7 @@ Before running the application, ensure that you have installed:
 ### Clone the Repository
 
 ```bash
-git clone <https://github.com/Umuzi-skillslab/merchant-order-desk-and-catalogue-engine-claudellefrancis.git>
+git clone https://github.com/Umuzi-skillslab/merchant-order-desk-and-catalogue-engine-claudellefrancis.git
 ```
 
 Navigate into the project directory:
@@ -296,31 +282,67 @@ The project includes the following test classes:
 
 | Test Class | Testing Focus |
 |---|---|
-| OrderTest | Verifies that the grand total is calculated correctly. |
-| PaymentMethodTest | Tests card payments, wallet payments, payment amount handling and unsuccessful payments. |
-| OrderServiceTest | Tests the existing order service functionality. |
+| OrderTest | Product price validation and order totals. |
+| PaymentMethodTest | Card, EFT, wallet and Payflex payments, insufficient-funds outcomes and the Payflex label. |
+| BasicRiskEvaluatorTest | Risk tiers at and around the thresholds, the velocity check, the velocity window and custom configuration. |
+| DefaultRoutingEngineTest | Routing decisions, the bank gate, fallback, the no-provider case and duplicate-priority rejection. |
+| OrderServiceTest | Existing order service functionality. |
 
 ### Test Results
 
-The project successfully passed all 32 unit tests.
+The project passes all 32 unit tests.
 
 ```text
-Tests run: 32
-Failures: 0
-Errors: 0
-Skipped: 0
-
-BUILD SUCCESS
+[INFO] Tests run: 5,  Failures: 0, Errors: 0, Skipped: 0 -- OrderTest
+[INFO] Tests run: 5,  Failures: 0, Errors: 0, Skipped: 0 -- PaymentMethodTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0 -- BasicRiskEvaluatorTest
+[INFO] Tests run: 8,  Failures: 0, Errors: 0, Skipped: 0 -- DefaultRoutingEngineTest
+[INFO] Tests run: 3,  Failures: 0, Errors: 0, Skipped: 0 -- OrderServiceTest
+[INFO] Tests run: 32, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
 ```
 
 The tests confirm that:
 
-- Order totals are calculated correctly.
-- Card payments are processed successfully.
-- Wallet payments are processed successfully.
-- The correct order grand total is passed to the payment method.
-- Failed payments are handled correctly.
-- Existing order service functionality continues to work.
+- Order totals are calculated correctly and invalid product prices are rejected.
+- Card, EFT and wallet payments are processed, and insufficient-funds outcomes are handled.
+- Routing sends a low-amount transaction for a supported bank to CARD, and a high-amount transaction to EFT.
+- An unsupported bank receives no provider, and the bank gate stops routing before any rule runs.
+- Fallback to PAYFLEX happens only when no primary rail qualifies.
+- A decision with no available rail returns no provider rather than a default.
+- Risk tiers are correct at each threshold boundary and are read from `RoutingConfig`.
+- Attempts inside the velocity window raise the risk tier, and attempts outside it do not.
+
+## Routing and Risk Test Coverage
+
+### Routing: `DefaultRoutingEngineTest`
+
+| Test | Scenario | What it confirms |
+|---|---|---|
+| shouldRouteLowAmountSupportedBankToCard | 500 at ABSA, CARD available | CARD is selected, `fallbackUsed=false`, applied rules are gate, amount rule, bank rule. |
+| shouldRouteHighAmountSupportedBankToEft | 25000 at FNB, EFT available | EFT is selected by the amount rule; the bank rule is never reached. |
+| shouldRejectUnsupportedBankBeforeAnyRule | 25000 at BANK_Z | No provider; reason names the bank; only the gate is applied. |
+| shouldUseFallbackOnlyWhenNoPrimaryRailQualifies | 500 at ABSA, CARD unavailable | PAYFLEX is selected with `fallbackUsed=true`, and the reason states the fallback. |
+| shouldReturnNoProviderWhenEveryRailIsUnavailable | 25000 at ABSA, all rails down | No provider and `fallbackUsed=false`. |
+| shouldRejectDuplicateRoutingPriorities | Two rules with the same priority | The engine refuses to start, so no hidden tie-break exists. |
+| shouldRecordHighRiskOnDecisionForLargeAmount | 60000 at ABSA | The decision carries `riskLevel=HIGH`. |
+| fallbackRuleDoesNotMatchWhenCardQualifies | 500 at ABSA, CARD available | The fallback rule does not match while a primary rail qualifies. |
+
+### Risk: `BasicRiskEvaluatorTest`
+
+| Test | Scenario | What it confirms |
+|---|---|---|
+| shouldReturnHighRiskForLargeTransaction | 60000 | HIGH above the high threshold. |
+| shouldReturnMediumRiskForMediumTransaction | 20000 | MEDIUM between the thresholds. |
+| shouldReturnLowRiskForLowTransaction | 500 | LOW below the medium threshold. |
+| shouldReturnMediumRiskAtExactlyTheMediumThreshold | 10000 | The medium threshold is inclusive. |
+| shouldReturnLowRiskJustBelowTheMediumThreshold | 9999.99 | Just below the medium threshold stays LOW. |
+| shouldReturnHighRiskAtExactlyTheHighThreshold | 50000 | The high threshold is inclusive. |
+| shouldReturnMediumRiskJustBelowTheHighThreshold | 49999.99 | Just below the high threshold stays MEDIUM. |
+| shouldRaiseRiskOneLevelWhenBankVelocityReachesLimit | Three 500 attempts at one bank within the window | The third attempt reaches the limit and LOW is raised to MEDIUM. |
+| shouldNotCountAttemptOutsideVelocityWindow | Two attempts, then one 12 minutes later | Old attempts drop out of the window, so the tier stays LOW. |
+| shouldCountAnAttemptExactlyAtTheWindowEdge | Attempts at 0, 60 and 600 seconds | An attempt exactly at the window edge still counts. |
+| shouldUseThresholdsFromRoutingConfig | Custom thresholds of 100 and 200 | Thresholds come from `RoutingConfig`, not from hard-coded values. |
 
 ## Key Design Principles Demonstrated
 
@@ -337,31 +359,11 @@ Different payment implementations can be used through the same interface and che
 The payment architecture is designed to allow new payment implementations to be introduced without modifying the existing core checkout logic.
 
 ### Separation of Responsibilities
-Order calculation, payment processing and individual payment implementations are handled by separate classes.
+Order calculation, payment processing, routing, risk assessment and individual payment implementations are handled by separate classes.
 
-## Future Enhancements
+## Routing Design
 
-Possible improvements for future versions include:
-
-- Integration with real payment gateway APIs.
-- Additional payment methods.
-- Improved payment validation and exception handling.
-- Persistent order and payment records using a database.
-- Transaction tracking and payment history.
-- A graphical user interface for customers.
-- More comprehensive automated testing.
-
-#### WALLET is not routed
-
-`PaymentProvider.WALLET` exists, but routing never selects it. No rule chooses it, and `RoutingConfig.defaultConfig()` does not map it to a processor. Because an unmapped rail is never available, a wallet route would never qualify.
-
-This is a scope decision. The brief asks for routing between the card, EFT and Payflex rails, and wallet payments are handled only by the checkout flow and the `WalletPayment` tests. To route wallet payments in future, add a rule with its own priority, map `WALLET` to a processor in `railProviders`, and add a decision trace for it.
-
-#### Trade-offs
-
-**Fallback checks primary eligibility itself.** `FallbackRule.matches()` only selects PAYFLEX when no primary rail qualifies. It repeats the CARD and EFT conditions from `BankSupportRule` and `AmountRoutingRule` in a private helper (`primaryRailQualifies`). This means fallback stays correct even if the rule order is changed, instead of relying only on priority.
-
-The cost is that the amount threshold is now checked in two places. If the EFT rule changes, `FallbackRule` must change with it. This was accepted to keep each rule self-contained and avoid adding new classes. If a third processor is added, the qualifying checks should move into one shared method on `RoutingConfig` or on the rules.
+Routing decides which rail carries a transaction. Each transaction passes through a bank gate and then through a set of rules.
 
 ### Order of evaluation
 
@@ -376,15 +378,34 @@ Lower priority numbers run first. Priorities must be unique; the engine rejects 
 
 If nothing matches for a supported bank, the decision has no provider and `fallbackUsed=false`.
 
+### Conflict policy
+
+When several rules match, the first match in priority order wins. The reason for the winning rule is recorded in `RouteDecision`, with the text "(first matching rule in priority order)" appended, and the rules checked are recorded in `appliedRules`. The last entry in `appliedRules` is always the winning rule.
+
 ### Configuration (`RoutingConfig`)
+
+All routing and risk policy values live in `RoutingConfig`. No rule or evaluator holds a threshold of its own. The values below are placeholders for demonstration.
 
 | Value | Placeholder used | Meaning |
 |---|---|---|
 | `amountThreshold` | 10000 | amounts strictly above this use EFT |
 | `supportedBanks` | ABSA, FNB | banks that may receive a provider |
 | `railProviders` | CARD and PAYFLEX on Provider A; EFT on Provider B | processor carrying each rail; a rail is available only when its processor is available |
+| `mediumRiskThreshold` | 10000 | amounts at or above this are at least MEDIUM risk |
+| `highRiskThreshold` | 50000 | amounts at or above this are HIGH risk |
+| `velocityLimit` | 3 | attempts from one bank within the window that raise the risk tier |
+| `velocityWindow` | 10 minutes | how far back attempts from one bank are counted |
 
-Risk tiers (`RoutingConfig`): amount ≥ 50000 is HIGH, amount ≥ 10000 is MEDIUM, otherwise LOW. If the same bank has at least 3 attempts within 10 minutes (including this one), the tier is raised one level, capped at HIGH.
+### Risk tiers
+
+Every risk level is derived from these inputs:
+
+1. **Amount tier:** amount ≥ `highRiskThreshold` is HIGH; amount ≥ `mediumRiskThreshold` is MEDIUM; otherwise LOW.
+2. **Velocity:** if the same bank has at least `velocityLimit` attempts within `velocityWindow`, counting the current attempt, the tier is raised one level and capped at HIGH.
+
+With the placeholder values: amount ≥ 50000 is HIGH, amount ≥ 10000 is MEDIUM, otherwise LOW. If the same bank has at least 3 attempts within 10 minutes (including this one), the tier is raised one level, capped at HIGH.
+
+The risk evaluator runs once per attempt, before the bank gate, so every attempt receives a risk level, including attempts from unsupported banks.
 
 ### Decision traces
 
@@ -392,25 +413,40 @@ Risk tiers (`RoutingConfig`): amount ≥ 50000 is HIGH, amount ≥ 10000 is MEDI
 
 Input: 500, ABSA, CARD available.
 Rules checked: `BANK_SUPPORT_GATE` (pass), `AMOUNT_ROUTING_RULE` (no: 500 is not above 10000), `BANK_SUPPORT_RULE` (yes).
-Result: CARD via Provider A, `fallbackUsed=false`.
+Result: CARD via Provider A, `fallbackUsed=false`, `riskLevel=LOW`.
 
 **2. Unsupported bank**
 
 Input: 25000, BANK_Z.
-Rules checked: `BANK_SUPPORT_GATE` (fail).
+Rules checked: `BANK_SUPPORT_GATE` (fail). No other rule runs.
 Result: no provider, `fallbackUsed=false`, reason "Bank BANK_Z is not in the supported bank set; no provider routed".
 
 **3. Fallback**
 
 Input: 500, ABSA, CARD on an unavailable processor, PAYFLEX available.
 Rules checked: `BANK_SUPPORT_GATE` (pass), `AMOUNT_ROUTING_RULE` (no), `BANK_SUPPORT_RULE` (no: CARD unavailable), `DEFAULT_FALLBACK_RULE` (yes).
-Result: PAYFLEX, `fallbackUsed=true`, reason "Bank ABSA is supported but no primary rail qualified; PAYFLEX fallback used".
+Result: PAYFLEX, `fallbackUsed=true`, reason "Bank ABSA is supported but no primary rail qualified; PAYFLEX fallback used (first matching rule in priority order)".
 
-### Running the routing tests
+### Audit log
 
-[ROUTING_DECISION] amount=500, bank=ABSA, risk=LOW, provider=CARD, fallback=false, reason=Bank ABSA is supported and CARD rail is available, rules=[BANK_SUPPORT_GATE, AMOUNT_ROUTING_RULE, BANK_SUPPORT_RULE].
+Every decision is written once to the console by `DecisionLogger`. The lines below are copied from the test and application runs.
 
-The routing tests are in PaymentMethodTest and the risk tests are in OrderTest.
+```text
+[ROUTING_DECISION] amount=500, bank=ABSA, risk=LOW, provider=CARD, fallback=false, reason=Bank ABSA is supported and CARD rail is available (first matching rule in priority order), rules=[BANK_SUPPORT_GATE, AMOUNT_ROUTING_RULE, BANK_SUPPORT_RULE]
+[ROUTING_DECISION] amount=25000, bank=BANK_Z, risk=MEDIUM, provider=null, fallback=false, reason=Bank BANK_Z is not in the supported bank set; no provider routed, rules=[BANK_SUPPORT_GATE]
+```
+
+### WALLET is not routed
+
+`PaymentProvider.WALLET` exists, but routing never selects it. No rule chooses it, and `RoutingConfig.defaultConfig()` does not map it to a processor. Because an unmapped rail is never available, a wallet route would never qualify.
+
+This is a scope decision. The brief asks for routing between the card, EFT and Payflex rails, and wallet payments are handled only by the checkout flow and the `WalletPayment` tests. To route wallet payments in future, add a rule with its own priority, map `WALLET` to a processor in `railProviders`, and add a decision trace for it.
+
+### Trade-offs
+
+**Fallback checks primary eligibility itself.** `FallbackRule.matches()` only selects PAYFLEX when no primary rail qualifies. It repeats the CARD and EFT conditions from `BankSupportRule` and `AmountRoutingRule` in a private helper (`primaryRailQualifies`). This means fallback stays correct even if the rule order is changed, instead of relying only on priority.
+
+The qualifying checks live in one place: `RoutingConfig.isPrimaryRailQualified`, built from `isCardQualified` and `isEftQualified`. Each rule and `FallbackRule` call these methods, so the amount threshold and rail availability are defined once. A new primary rail means adding it to `isPrimaryRailQualified`, not editing `FallbackRule`. The methods live on `RoutingConfig` rather than in a separate class, because the brief limits the structure to the provided packages.
 
 ## Limitations
 
@@ -418,17 +454,17 @@ This project is a demonstration of a unified payment architecture.
 
 All payment implementations currently simulate payment outcomes. No real banking transactions, payment gateway integrations or external financial services are connected.
 
-The routing engine is used just by tests.
+The routing engine is not yet connected to the checkout flow. It is exercised by unit tests.
+
+Future enhancements include integration with real payment gateway APIs, additional payment methods, persistent order and payment records, transaction history, and a graphical interface for customers.
 
 ## Conclusion
 
 PayNest demonstrates how interfaces, abstraction and polymorphism can be used to build a flexible and maintainable checkout system.
 
-By introducing a common payment interface, the application allows different payment methods to operate through one generic checkout process.
+By introducing a common payment interface, the application allows different payment methods to operate through one generic checkout process. The routing and risk layer shows how policy can be kept in configuration, decided by explicit rules, and recorded for audit.
 
-This design reduces dependency on individual payment implementations and makes it easier to introduce new payment options without changing the existing order calculation and payment-processing structure.
-
-The successful execution of all twenty-three JUnit tests confirms that the implemented functionality works as expected.
+The successful execution of all 32 JUnit tests confirms that the implemented functionality works as expected.
 
 ---
 

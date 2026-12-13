@@ -32,10 +32,8 @@ public class AmountRoutingRule extends AbstractRoutingRule {
      */
     @Override
     public boolean matches(Transaction transaction) {
-
-        return config.isSupportedBank((transaction.getBankIdentifier())
-    )           && transaction.getAmount().compareTo(config.        getAmountThreshold()) > 0
-                && config.isRailAvailable(PaymentProvider.EFT);
+        return config.isSupportedBank(transaction.getBankIdentifier())
+                && config.isEftQualified(transaction.getAmount());
     }
 
     /** @return {@link PaymentProvider#EFT} */

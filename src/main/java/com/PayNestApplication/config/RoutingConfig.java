@@ -173,6 +173,36 @@ public class RoutingConfig {
         return processor != null && processor.isAvailable();
     }
 
+        /**
+     * EFT qualifies when the amount is strictly above the threshold and the EFT rail is available.
+     *
+     * @param amount the transaction amount
+     * @return {@code true} when EFT qualifies for this amount
+     */
+    public boolean isEftQualified(BigDecimal amount) {
+        return amount.compareTo(amountThreshold) > 0 && isRailAvailable(PaymentProvider.EFT);
+    }
+
+    /**
+     * CARD qualifies when the CARD rail is available.
+     *
+     * @return {@code true} when CARD qualifies
+     */
+    public boolean isCardQualified() {
+        return isRailAvailable(PaymentProvider.CARD);
+    }
+
+    /**
+     * A primary rail qualifies when CARD or EFT qualifies. Fallback is used only when this is false.
+     * This is the single place that defines primary eligibility.
+     *
+     * @param amount the transaction amount
+     * @return {@code true} when at least one primary rail qualifies
+     */
+    public boolean isPrimaryRailQualified(BigDecimal amount) {
+        return isCardQualified() || isEftQualified(amount);
+    }
+
     /** @return the amount at or above which the risk tier is MEDIUM */
     public BigDecimal getMediumRiskThreshold() {
         return mediumRiskThreshold;

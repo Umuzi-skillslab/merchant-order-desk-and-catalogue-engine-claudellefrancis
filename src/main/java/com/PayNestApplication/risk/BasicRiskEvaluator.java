@@ -115,7 +115,7 @@ import java.util.Map;
             return count;
         }
 
-        public static RiskLevel raise(RiskLevel level) {
+        private static RiskLevel raise(RiskLevel level) {
 
             return switch(level) {
                 case LOW -> RiskLevel.MEDIUM;

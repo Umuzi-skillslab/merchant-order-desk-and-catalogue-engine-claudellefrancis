@@ -14,11 +14,11 @@ public class BankSupportRule extends AbstractRoutingRule {
      /** The priority of this rule. */
     public static final int PRIORITY = 2;
 
+    private final RoutingConfig config;
+
      /**
      * @param config the policy holding supported banks and rail availability
      */
-    private final RoutingConfig config;
-
     public BankSupportRule(RoutingConfig config) {
         super(PRIORITY);
         this.config = config;

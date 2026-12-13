@@ -7,12 +7,11 @@ package com.PayNestApplication.rules;
 public abstract class AbstractRoutingRule
         implements RoutingRule {
 
+    private final int priority;
+
     /**
      * @param priority the rule's priority; lower numbers run first
      */
-
-    private final int priority;
-
     protected AbstractRoutingRule(int priority) {
         this.priority = priority;
     }

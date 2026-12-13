@@ -3,6 +3,7 @@ package com.PayNestApplication.providers;
 /**
  * Simulated processor "Provider B". In the default policy it carries the EFT rail.
  * Use the {@code available} flag to simulate an outage when demonstrating routing.
+ * The differences of ProviderA and ProviderB are not modelled.
  */
 public class ProviderB
         extends BasePaymentProvider {

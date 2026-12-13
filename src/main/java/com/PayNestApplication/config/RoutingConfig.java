@@ -25,16 +25,24 @@ import java.util.Set;
  *
  * The collections are copied and made unmodifiable, so the policy cannot change after construction.
  */
-
 public class RoutingConfig {
-
-    /**
-     * Creates a policy with no rail mappings, so every rail is unavailable.
-     */
 
     private final BigDecimal amountThreshold;
     private final Set<String> supportedBanks;
     private final Map<PaymentProvider, BasePaymentProvider> railProviders;
+
+    /**
+     * Creates a policy with no rail mappings, so every rail is unavailable.
+     *
+     * @param amountThreshold amounts strictly above this use EFT
+     * @param supportedBanks  banks that may receive a provider
+     */
+    public RoutingConfig(
+            BigDecimal amountThreshold,
+            Set<String> supportedBanks) {
+
+        this(amountThreshold, supportedBanks, Map.of());
+    }
 
     /**
      * Creates a policy with explicit rail-to-processor mappings.
@@ -43,69 +51,61 @@ public class RoutingConfig {
      * @param supportedBanks  banks that may receive a provider
      * @param railProviders   the processor carrying each rail; unmapped rails are unavailable
      */
-
     public RoutingConfig(
-        BigDecimal amountThreshold,
-        Set<String> supportedBanks) {
-            this(amountThreshold, supportedBanks, Map.of());
-        }
-
-        public RoutingConfig(
             BigDecimal amountThreshold,
             Set<String> supportedBanks,
             Map<PaymentProvider, BasePaymentProvider> railProviders) {
 
-                this.amountThreshold = Objects.requireNonNull(amountThreshold, "amountThreshold");
-                this.supportedBanks = Collections.unmodifiableSet(new HashSet<>(Objects.requireNonNull(supportedBanks, "supportedBanks")));
+        this.amountThreshold = Objects.requireNonNull(amountThreshold, "amountThreshold");
+        this.supportedBanks = Collections.unmodifiableSet(
+                new HashSet<>(Objects.requireNonNull(supportedBanks, "supportedBanks")));
 
-                EnumMap<PaymentProvider, BasePaymentProvider> rails = new EnumMap<>(PaymentProvider.class);
-                rails.putAll(Objects.requireNonNull(railProviders, "railProviders"));
-                this.railProviders = Collections.unmodifiableMap(rails);
-            }
+        EnumMap<PaymentProvider, BasePaymentProvider> rails = new EnumMap<>(PaymentProvider.class);
+        rails.putAll(Objects.requireNonNull(railProviders, "railProviders"));
+        this.railProviders = Collections.unmodifiableMap(rails);
+    }
 
-        /**
-        * Placeholder policy for demonstrations: a R10 000 threshold, banks ABSA and FNB,
-        * CARD and PAYFLEX on Provider A, and EFT on Provider B.
-        *
-        * @return a new policy using the placeholder values
-        */
-
-            public static RoutingConfig defaultConfig() {
-                return new RoutingConfig(
-                    new BigDecimal("10000"),
+    /**
+     * Placeholder policy for demonstrations: a R10 000 threshold, banks ABSA and FNB,
+     * CARD and PAYFLEX on Provider A, and EFT on Provider B.
+     *
+     * @return a new policy using the placeholder values
+     */
+    public static RoutingConfig defaultConfig() {
+        return new RoutingConfig(
+                new BigDecimal("10000"),
                 Set.of("ABSA", "FNB"),
-            Map.of(
-                PaymentProvider.CARD, new ProviderA(),
-                PaymentProvider.EFT, new ProviderB(),
-                PaymentProvider.PAYFLEX, new ProviderA()));
-            }
+                Map.of(
+                        PaymentProvider.CARD, new ProviderA(),
+                        PaymentProvider.EFT, new ProviderB(),
+                        PaymentProvider.PAYFLEX, new ProviderA()));
+    }
 
-            /** @return the amount above which EFT is preferred */
-        public BigDecimal getAmountThreshold() {
-            return amountThreshold;
-        }
+    /** @return the amount above which EFT is preferred */
+    public BigDecimal getAmountThreshold() {
+        return amountThreshold;
+    }
 
-        /** @return the unmodifiable set of supported bank identifiers */
-        public Set<String> getSupportedBanks() {
-            return supportedBanks;
-        }
+    /** @return the unmodifiable set of supported bank identifiers */
+    public Set<String> getSupportedBanks() {
+        return supportedBanks;
+    }
 
-        /**
-        * @param bankIdentifier the bank on the transaction, may be {@code null}
-        * @return {@code true} only when the bank is non-null and in the supported set
-        */
+    /**
+     * @param bankIdentifier the bank on the transaction, may be {@code null}
+     * @return {@code true} only when the bank is non-null and in the supported set
+     */
+    public boolean isSupportedBank(String bankIdentifier) {
+        return bankIdentifier != null && supportedBanks.contains(bankIdentifier);
+    }
 
-        public boolean isSupportedBank(String bankIdentifier) {
-            return bankIdentifier != null && supportedBanks.contains(bankIdentifier);
-        }
-
-        /**
-        * @param rail the payment rail to check
-        * @return {@code true} when the rail has a processor that reports itself available;
-        *         {@code false} when the rail is unmapped or its processor is down
-        */
-        public boolean isRailAvailable(PaymentProvider rail) {
-            BasePaymentProvider processor = railProviders.get(rail);
-            return processor != null && processor.isAvailable();
-        }
+    /**
+     * @param rail the payment rail to check
+     * @return {@code true} when the rail has a processor that reports itself available;
+     *         {@code false} when the rail is unmapped or its processor is down
+     */
+    public boolean isRailAvailable(PaymentProvider rail) {
+        BasePaymentProvider processor = railProviders.get(rail);
+        return processor != null && processor.isAvailable();
+    }
 }

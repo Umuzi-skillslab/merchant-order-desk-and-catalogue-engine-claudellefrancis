@@ -384,7 +384,7 @@ If nothing matches for a supported bank, the decision has no provider and `fallb
 | `supportedBanks` | ABSA, FNB | banks that may receive a provider |
 | `railProviders` | CARD and PAYFLEX on Provider A; EFT on Provider B | processor carrying each rail; a rail is available only when its processor is available |
 
-Risk tiers (`BasicRiskEvaluator`): amount ≥ 50000 is HIGH, amount ≥ 10000 is MEDIUM, otherwise LOW. If the same bank has at least 3 attempts within 10 minutes (including this one), the tier is raised one level, capped at HIGH.
+Risk tiers (`RoutingConfig`): amount ≥ 50000 is HIGH, amount ≥ 10000 is MEDIUM, otherwise LOW. If the same bank has at least 3 attempts within 10 minutes (including this one), the tier is raised one level, capped at HIGH.
 
 ### Decision traces
 

@@ -131,18 +131,18 @@ public class RoutingConfig {
 
     /**
      * Placeholder policy for demonstrations: a R10 000 routing threshold, banks ABSA and FNB,
-     * CARD and PAYFLEX on Provider A, EFT on Provider B, and the default risk settings.
+     * CARD on Provider A, EFT and PAYFLEX on Provider B, and the default risk settings.
      *
      * @return a new policy using the placeholder values
      */
     public static RoutingConfig defaultConfig() {
         return new RoutingConfig(
-                new BigDecimal("10000"),
-                Set.of("ABSA", "FNB"),
-                Map.of(
-                        PaymentProvider.CARD, new ProviderA(),
-                        PaymentProvider.EFT, new ProviderB(),
-                        PaymentProvider.PAYFLEX, new ProviderA()));
+            new BigDecimal("10000"),
+            Set.of("ABSA", "FNB"),
+            Map.of(
+                PaymentProvider.CARD, new ProviderA(),
+                PaymentProvider.EFT, new ProviderB(),
+                PaymentProvider.PAYFLEX, new ProviderB()));
     }
 
     /** @return the amount above which EFT is preferred */

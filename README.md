@@ -290,7 +290,7 @@ The project includes the following test classes:
 
 ### Test Results
 
-The project passes all 32 unit tests.
+The project passes all 33 unit tests.
 
 ```text
 [INFO] Tests run: 5,  Failures: 0, Errors: 0, Skipped: 0 -- OrderTest
@@ -298,7 +298,7 @@ The project passes all 32 unit tests.
 [INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0 -- BasicRiskEvaluatorTest
 [INFO] Tests run: 8,  Failures: 0, Errors: 0, Skipped: 0 -- DefaultRoutingEngineTest
 [INFO] Tests run: 3,  Failures: 0, Errors: 0, Skipped: 0 -- OrderServiceTest
-[INFO] Tests run: 32, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0
 [INFO] BUILD SUCCESS
 ```
 
@@ -390,7 +390,7 @@ All routing and risk policy values live in `RoutingConfig`. No rule or evaluator
 |---|---|---|
 | `amountThreshold` | 10000 | amounts strictly above this use EFT |
 | `supportedBanks` | ABSA, FNB | banks that may receive a provider |
-| `railProviders` | CARD and PAYFLEX on Provider A; EFT on Provider B | processor carrying each rail; a rail is available only when its processor is available |
+| `railProviders` | CARD on Provider A; EFT and PAYFLEX on Provider B | processor carrying each rail; a rail is available only when its processor is available |
 | `mediumRiskThreshold` | 10000 | amounts at or above this are at least MEDIUM risk |
 | `highRiskThreshold` | 50000 | amounts at or above this are HIGH risk |
 | `velocityLimit` | 3 | attempts from one bank within the window that raise the risk tier |
@@ -464,7 +464,7 @@ PayNest demonstrates how interfaces, abstraction and polymorphism can be used to
 
 By introducing a common payment interface, the application allows different payment methods to operate through one generic checkout process. The routing and risk layer shows how policy can be kept in configuration, decided by explicit rules, and recorded for audit.
 
-The successful execution of all 32 JUnit tests confirms that the implemented functionality works as expected.
+The successful execution of all 33 JUnit tests confirms that the implemented functionality works as expected.
 
 ---
 

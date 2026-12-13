@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 public class EftPayment implements PaymentMethod {
     private final String bankReference;
 
-    EftPayment(String bankReference) {
+   public EftPayment(String bankReference) {
         this.bankReference = bankReference;
     }
 

@@ -1,4 +1,3 @@
-// src/test/java/com/PayNestApplication/routing/DefaultRoutingEngineTest.java
 package com.PayNestApplication.routing;
 
 import com.PayNestApplication.config.RoutingConfig;
@@ -136,5 +135,23 @@ public class DefaultRoutingEngineTest {
         FallbackRule rule = new FallbackRule(config);
 
         assertFalse(rule.matches(txn("500", "ABSA")));
+    }
+
+        @Test
+    void shouldReachPayflexFallbackWhenCardIsDownUnderDefaultMapping() {
+        // Same mapping as RoutingConfig.defaultConfig(), with CARD's processor (Provider A) down.
+        // PAYFLEX is on Provider B, so it stays available when CARD is down.
+        RoutingConfig config = new RoutingConfig(
+                new BigDecimal("10000"),
+                Set.of("ABSA", "FNB"),
+                Map.of(
+                        PaymentProvider.CARD, new ProviderA(false),
+                        PaymentProvider.EFT, new ProviderB(),
+                        PaymentProvider.PAYFLEX, new ProviderB()));
+
+        RouteDecision decision = engineFor(config).route(txn("500", "ABSA"));
+
+        assertEquals(PaymentProvider.PAYFLEX, decision.getProvider());
+        assertTrue(decision.isFallback());
     }
 }

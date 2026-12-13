@@ -1,7 +1,7 @@
 package com.PayNestApplication.providers;
 
 /**
- * Simulated processor "Provider A". In the default policy it carries the CARD and PAYFLEX rails.
+ * Simulated processor "Provider A". In the default policy it carries the CARD rails.
  * Use the {@code available} flag to simulate an outage when demonstrating routing.
  * The differences of ProviderA and ProviderB are not modelled.
  */

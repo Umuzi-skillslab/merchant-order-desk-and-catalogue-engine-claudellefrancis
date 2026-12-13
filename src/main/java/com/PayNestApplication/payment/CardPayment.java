@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 public class CardPayment implements PaymentMethod {
     private final BigDecimal limitPerPayment;
 
-    CardPayment(BigDecimal limitPerPayment) {
+    public CardPayment(BigDecimal limitPerPayment) {
         this.limitPerPayment = limitPerPayment;
     }
 

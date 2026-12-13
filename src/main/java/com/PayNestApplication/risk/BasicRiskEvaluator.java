@@ -35,7 +35,7 @@ import java.util.Map;
         public static final Duration DEFAULT_VELOCITY_WINDOW = Duration.ofMinutes(10);
 
         private final BigDecimal mediumThreshold;
-        private final BigDecimal highTreshold;
+        private final BigDecimal highThreshold;
         private final int velocityLimit;
         private final Duration velocityWindow;
         private final Map<String, Deque<Instant>> attemptsByBank = new HashMap<>();
@@ -58,7 +58,7 @@ import java.util.Map;
             Duration velocityWindow) {
 
                 this.mediumThreshold = mediumThreshold;
-                this.highTreshold = highThreshold;
+                this.highThreshold = highThreshold;
                 this.velocityLimit = velocityLimit;
                 this.velocityWindow = velocityWindow;
             }
@@ -84,7 +84,7 @@ import java.util.Map;
 
         private RiskLevel amountTier(BigDecimal amount) {
 
-            if(amount.compareTo(highTreshold) >= 0) {
+            if(amount.compareTo(highThreshold) >= 0) {
                 return RiskLevel.HIGH;
             }
 

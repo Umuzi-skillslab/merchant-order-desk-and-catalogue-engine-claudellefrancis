@@ -136,9 +136,9 @@ PayNest currently supports four payment implementations:
 | Payment Method | Class |
 |---|---|
 | Card | CardPayment |
-| EftPayment |
-| WalletPayment |
-| PayflexPayment |
+| EFT | EftPayment |
+| Wallet | WalletPayment |
+| Payflex | PayflexPayment |
 
 Each class implements the `PaymentMethod` interface and provides its own payment-processing behaviour.
 
@@ -182,15 +182,8 @@ Instead of creating separate checkout methods for card, EFT, wallet and Payflex 
 For example:
 
 ```java
-PaymentMethod paymentMethod = new CardPayment();
 
-order.checkout(paymentMethod);
-```
-
-To use another payment method, the implementation can simply be changed:
-
-```java
-PaymentMethod paymentMethod = new WalletPayment(10000);
+PaymentMethod paymentMethod = new PayflexPayment(5000.00);
 
 order.checkout(paymentMethod);
 ```
@@ -210,35 +203,38 @@ The Payflex payment will decline when there are insufficient funds in the credit
 ```java
 public class PayflexPayment implements PaymentMethod {
 
-    private final double availableCredit;
+    private final BigDecimal availableCredit;
+
+    public PayflexPayment(double availableCredit) {
+        this.availableCredit = toMoney(availableCredit);
+    }
 
     @Override
     public String getPaymentType() {
         return "PAYFLEX";
     }
 
-    public PayflexPayment(double availableCredit) {
-        this.availableCredit = availableCredit;
-    }
-
-    private static String rands(double amount) {
-        return String.format("%.2f", amount);
-    }
-
      @Override
         public boolean processPayment(double amount) {
-            System.out.println(label() + " Processing Payflex payment for R" + rands(amount));
-            if (amount > availableCredit) {
-                System.out.println(
-                    "[PAYFLEX] Declined: Insufficient credit"
-                );
+
+            BigDecimal payment = toMoney(amount);
+
+            System.out.println(label() + " Processing Payflex Payment of R" + payment.toPlainString());
+
+            if (payment.compareTo(availableCredit) > 0) {
+                System.out.println(label() + " Payment Failed: Insufficient Credit");
 
                 return false;
             }
 
-            System.out.println(label() + " Approved ");
+            System.out.println(label() + " Payment Successful ");
             return true;
         }
+
+        private static BigDecimal toMoney(double value) {
+            return BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP);
+        }
+}
 ```
 
 The new implementation can then be selected in the application without changing the existing order calculation or generic payment processor.
@@ -306,10 +302,10 @@ The project includes the following test classes:
 
 ### Test Results
 
-The project successfully passed all 23 unit tests.
+The project successfully passed all 26 unit tests.
 
 ```text
-Tests run: 23
+Tests run: 26
 Failures: 0
 Errors: 0
 Skipped: 0
@@ -355,9 +351,17 @@ Possible improvements for future versions include:
 - A graphical user interface for customers.
 - More comprehensive automated testing.
 
-## Routing Design
+#### WALLET is not routed
 
-A `DefaultRoutingEngine` decides which payment rail carries each attempt. Each decision is a `RouteDecision` with the chosen provider, a reason, the rules checked and a `fallbackUsed` flag.
+`PaymentProvider.WALLET` exists, but routing never selects it. No rule chooses it, and `RoutingConfig.defaultConfig()` does not map it to a processor. Because an unmapped rail is never available, a wallet route would never qualify.
+
+This is a scope decision. The brief asks for routing between the card, EFT and Payflex rails, and wallet payments are handled only by the checkout flow and the `WalletPayment` tests. To route wallet payments in future, add a rule with its own priority, map `WALLET` to a processor in `railProviders`, and add a decision trace for it.
+
+#### Trade-offs
+
+**Fallback checks primary eligibility itself.** `FallbackRule.matches()` only selects PAYFLEX when no primary rail qualifies. It repeats the CARD and EFT conditions from `BankSupportRule` and `AmountRoutingRule` in a private helper (`primaryRailQualifies`). This means fallback stays correct even if the rule order is changed, instead of relying only on priority.
+
+The cost is that the amount threshold is now checked in two places. If the EFT rule changes, `FallbackRule` must change with it. This was accepted to keep each rule self-contained and avoid adding new classes. If a third processor is added, the qualifying checks should move into one shared method on `RoutingConfig` or on the rules.
 
 ### Order of evaluation
 
@@ -406,7 +410,7 @@ Result: PAYFLEX, `fallbackUsed=true`, reason "Bank ABSA is supported but no prim
 
 [ROUTING_DECISION] amount=500, bank=ABSA, risk=LOW, provider=CARD, fallback=false, reason=Bank ABSA is supported and CARD rail is available, rules=[BANK_SUPPORT_GATE, AMOUNT_ROUTING_RULE, BANK_SUPPORT_RULE].
 
-Risk is evaluated once per attempt, before the bank gate. This means that an unsupported bank still gets a risk level, and the velocity history counts every attempt.
+The routing tests are in PaymentMethodTest and the risk tests are in OrderTest.
 
 ## Limitations
 

@@ -1,7 +1,14 @@
 package com.PayNestApplication.payment;
 
 import java.math.BigDecimal;
-
+/**
+ * Represents a card payment method in the PayNest Application.
+ *
+ * Handles card payments and validates payment amounts against the configured payment limit.
+ *
+ * @author Claudelle Francis
+ * @version 1.0
+ */
 public class CardPayment implements PaymentMethod {
     private final BigDecimal limitPerPayment;
 

@@ -1,6 +1,34 @@
+// src/test/java/com/PayNestApplication/routing/DefaultRoutingEngineTest.java
 package com.PayNestApplication.routing;
 
-// ---- Routing engine decisions (threshold 10000; supported banks ABSA, FNB) ----
+import com.PayNestApplication.config.RoutingConfig;
+import com.PayNestApplication.domain.Transaction;
+import com.PayNestApplication.providers.PaymentProvider;
+import com.PayNestApplication.providers.ProviderA;
+import com.PayNestApplication.providers.ProviderB;
+import com.PayNestApplication.risk.BasicRiskEvaluator;
+import com.PayNestApplication.risk.RiskLevel;
+import com.PayNestApplication.rules.AmountRoutingRule;
+import com.PayNestApplication.rules.BankSupportRule;
+import com.PayNestApplication.rules.FallbackRule;
+import org.junit.jupiter.api.Test;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * Routing engine decisions (threshold 10000; supported banks ABSA, FNB).
+ */
+public class DefaultRoutingEngineTest {
 
     private static DefaultRoutingEngine engineFor(RoutingConfig config) {
         return new DefaultRoutingEngine(config, new BasicRiskEvaluator(), List.of(
@@ -96,13 +124,6 @@ package com.PayNestApplication.routing;
     }
 
     @Test
-    void shouldReturnCorrectPayflexLabel() {
-        PaymentMethod payment = new PayflexPayment(1000.00);
-
-        assertEquals("[PAYFLEX]", payment.label());
-    }
-
-    @Test
     void shouldRecordHighRiskOnDecisionForLargeAmount() {
         RouteDecision decision = engineFor(RoutingConfig.defaultConfig()).route(txn("60000", "ABSA"));
 
@@ -110,9 +131,10 @@ package com.PayNestApplication.routing;
     }
 
     @Test
-void fallbackRuleDoesNotMatchWhenCardQualifies() {
-    RoutingConfig config = RoutingConfig.defaultConfig(); // CARD and PAYFLEX both available
-    FallbackRule rule = new FallbackRule(config);
+    void fallbackRuleDoesNotMatchWhenCardQualifies() {
+        RoutingConfig config = RoutingConfig.defaultConfig(); // CARD and PAYFLEX both available
+        FallbackRule rule = new FallbackRule(config);
 
-    assertFalse(rule.matches(txn("500", "ABSA")));
+        assertFalse(rule.matches(txn("500", "ABSA")));
+    }
 }

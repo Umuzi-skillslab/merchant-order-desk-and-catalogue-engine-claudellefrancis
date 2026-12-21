@@ -170,4 +170,21 @@ public class DefaultRoutingEngineTest {
 
     assertEquals(RiskLevel.MEDIUM, decision.getRiskLevel());
     }
+
+    @Test
+    void shouldCountAttemptsCorrectlyWhenTimestampsArriveOutOfOrder() {
+        BasicRiskEvaluator evaluator = new BasicRiskEvaluator();
+        Instant start = Instant.parse("2026-12-09T10:00:00Z");
+
+        // The attempts arrive in a different order from their timestamps
+        evaluator.evaluate(new Transaction(BigDecimal.valueOf(500), "ABSA", start.plusSeconds(240)));
+
+        evaluator.evaluate(new Transaction(
+            BigDecimal.valueOf(500), "ABSA", start));
+
+        assertEquals(RiskLevel.MEDIUM,
+            evaluator.evaluate(new Transaction(
+                BigDecimal.valueOf(500), "ABSA", start.plusSeconds(120)))
+        );
+    }
 }

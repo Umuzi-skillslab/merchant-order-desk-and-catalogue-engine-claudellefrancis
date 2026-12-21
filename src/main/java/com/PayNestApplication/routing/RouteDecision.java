@@ -32,7 +32,7 @@ public class RouteDecision {
 
         this.provider = provider;
         this.reason = reason;
-        this.appliedRules = appliedRules;
+        this.appliedRules = List.copyOf(appliedRules);
         this.fallback = fallback;
         this.riskLevel = riskLevel;
     }

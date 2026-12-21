@@ -89,17 +89,16 @@ public class BasicRiskEvaluator extends RiskEvaluator {
         Deque<Instant> attempts = attemptsByBank.computeIfAbsent(
                 transaction.getBankIdentifier(), k -> new ArrayDeque<>());
 
-        // Drop attempts that have fallen out of the window. Attempts arrive in time order,
-        // so the oldest are at the front and can be removed from there.
-        while (!attempts.isEmpty() && attempts.peekFirst().isBefore(windowStart)) {
-            attempts.removeFirst();
-        }
+        // Remove expired attempts regardless of their arrival position
+        attempts.removeIf(attempt -> attempt.isBefore(windowStart));
 
+        // Record the currnt transaction attempt
         attempts.addLast(now);
 
-        // The window check is repeated here so the count stays correct even if an attempt
-        // arrives out of order and is not at the front of the deque.
+        // Count attempts within the evaluation window
+        // Future-dated attempts are not counted yet
         int count = 0;
+
         for (Instant attempt : attempts) {
             if (!attempt.isBefore(windowStart) && !attempt.isAfter(now)) {
                 count++;

@@ -83,29 +83,34 @@ public class BasicRiskEvaluator extends RiskEvaluator {
      */
     private int recordAndCountRecent(Transaction transaction) {
 
-        Instant now = transaction.getTimestamp();
-        Instant windowStart = now.minus(velocityWindow);
+    Instant now = transaction.getTimestamp();
 
-        Deque<Instant> attempts = attemptsByBank.computeIfAbsent(
-                transaction.getBankIdentifier(), k -> new ArrayDeque<>());
+    Deque<Instant> attempts = attemptsByBank.computeIfAbsent(
+            transaction.getBankIdentifier(),
+            k -> new ArrayDeque<>()
+    );
 
-        // Remove expired attempts regardless of their arrival position
-        attempts.removeIf(attempt -> attempt.isBefore(windowStart));
+    // Record the current transaction attempt
+    attempts.addLast(now);
 
-        // Record the currnt transaction attempt
-        attempts.addLast(now);
+    // Find the latest timestamp in the recorded history
+    Instant latestTimestamp = now;
 
-        // Count attempts within the evaluation window
-        // Future-dated attempts are not counted yet
-        int count = 0;
-
-        for (Instant attempt : attempts) {
-            if (!attempt.isBefore(windowStart) && !attempt.isAfter(now)) {
-                count++;
-            }
+    for (Instant attempt : attempts) {
+        if (attempt.isAfter(latestTimestamp)) {
+            latestTimestamp = attempt;
         }
-        return count;
     }
+
+    // Calculate the rolling window from the latest timestamp
+    Instant windowStart = latestTimestamp.minus(velocityWindow);
+
+    // Remove attempts outside the rolling window
+    attempts.removeIf(attempt -> attempt.isBefore(windowStart));
+
+    // Count all attempts within the rolling window
+    return attempts.size();
+}
 
     private static RiskLevel raise(RiskLevel level) {
 

@@ -12,6 +12,7 @@ import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -30,6 +31,16 @@ import java.util.Set;
  * The collections are copied and made unmodifiable, so the policy cannot change after construction.
  */
 public class RoutingConfig {
+
+    /**
+     * Returns the upstream processor assigned to a payment rail.
+     *
+     * @param rail the selected payment rail
+     * @return the processor, or empty when no processor is configured
+     */
+    public Optional<BasePaymentProvider> getProcessor(PaymentProvider rail) {
+        return Optional.ofNullable(railProviders.get(rail));
+    }
 
     /** Default medium risk threshold: 10 000. */
     public static final BigDecimal DEFAULT_MEDIUM_RISK_THRESHOLD = new BigDecimal("10000");

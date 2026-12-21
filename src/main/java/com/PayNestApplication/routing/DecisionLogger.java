@@ -21,6 +21,7 @@ public final class DecisionLogger {
 
         System.out.println(
                 "[ROUTING_DECISION] "
+                        + "timestamp" + transaction.getTimestamp()
                         + "amount=" + transaction.getAmount()
                         + ", bank=" + transaction.getBankIdentifier()
                         + ", risk=" + decision.getRiskLevel()

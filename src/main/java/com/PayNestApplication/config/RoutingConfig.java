@@ -42,6 +42,15 @@ public class RoutingConfig {
         return Optional.ofNullable(railProviders.get(rail));
     }
 
+    private final Set<PaymentProvider> primaryRails;
+
+    private static final Set<PaymentProvider> DEFAULT_PRIMARY_RAILS =
+    Set.of(
+        PaymentProvider.CARD,
+        PaymentProvider.EFT,
+        PaymentProvider.WALLET
+    );
+
     /** Default medium risk threshold: 10 000. */
     public static final BigDecimal DEFAULT_MEDIUM_RISK_THRESHOLD = new BigDecimal("10000");
 

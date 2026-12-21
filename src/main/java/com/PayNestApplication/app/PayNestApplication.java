@@ -130,7 +130,7 @@ public class PayNestApplication {
      * Builds the routing engine with the three rules, wired to the given policy.
      */
     private static DefaultRoutingEngine demoEngine(RoutingConfig config) {
-        return new DefaultRoutingEngine(config, new BasicRiskEvaluator(), List.of(
+        return new DefaultRoutingEngine(config, new BasicRiskEvaluator(config), List.of(
                 new AmountRoutingRule(config),
                 new BankSupportRule(config),
                 new FallbackRule(config)));

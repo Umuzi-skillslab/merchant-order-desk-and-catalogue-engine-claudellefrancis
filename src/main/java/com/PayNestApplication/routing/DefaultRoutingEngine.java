@@ -121,8 +121,8 @@ public class DefaultRoutingEngine implements RoutingEngine {
      * @param routeDecision the decision to log and return
      * @return the same decision
      */
-    private static RouteDecision finish(Transaction transaction, RouteDecision routeDecision) {
-        DecisionLogger.log(transaction, routeDecision);
+    private RouteDecision finish(Transaction transaction, RouteDecision routeDecision) {
+        DecisionLogger.log(transaction, routeDecision, config);
         return routeDecision;
     }
 }

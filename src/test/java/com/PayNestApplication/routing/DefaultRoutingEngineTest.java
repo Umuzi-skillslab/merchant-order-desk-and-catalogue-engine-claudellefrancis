@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class DefaultRoutingEngineTest {
 
     private static DefaultRoutingEngine engineFor(RoutingConfig config) {
-        return new DefaultRoutingEngine(config, new BasicRiskEvaluator(), List.of(
+        return new DefaultRoutingEngine(config, new BasicRiskEvaluator(config), List.of(
                 new AmountRoutingRule(config),
                 new BankSupportRule(config),
                 new FallbackRule(config)));
@@ -117,7 +117,7 @@ public class DefaultRoutingEngineTest {
         RoutingConfig config = RoutingConfig.defaultConfig();
 
         assertThrows(IllegalArgumentException.class, () ->
-                new DefaultRoutingEngine(config, new BasicRiskEvaluator(), List.of(
+                new DefaultRoutingEngine(config, new BasicRiskEvaluator(config), List.of(
                         new AmountRoutingRule(config),
                         new AmountRoutingRule(config))));
     }
@@ -153,5 +153,21 @@ public class DefaultRoutingEngineTest {
 
         assertEquals(PaymentProvider.PAYFLEX, decision.getProvider());
         assertTrue(decision.isFallback());
+    }
+
+    @Test
+    void shouldUseCustomRiskThresholdsInRouteDecision() {
+        RoutingConfig config = new RoutingConfig(
+            new BigDecimal("10000"),
+            Set.of("ABSA"),
+            Map.of(),
+            new BigDecimal("100"),
+            new BigDecimal("200"),
+            3,
+            java.time.Duration.ofMinutes(10));
+
+    RouteDecision decision = engineFor(config).route(txn("150", "ABSA"));
+
+    assertEquals(RiskLevel.MEDIUM, decision.getRiskLevel());
     }
 }

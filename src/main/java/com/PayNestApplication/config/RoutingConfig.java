@@ -124,6 +124,7 @@ public class RoutingConfig {
             int velocityLimit,
             Duration velocityWindow) {
 
+        this.primaryRails = DEFAULT_PRIMARY_RAILS;
         this.amountThreshold = Objects.requireNonNull(amountThreshold, "amountThreshold");
         this.supportedBanks = Collections.unmodifiableSet(
                 new HashSet<>(Objects.requireNonNull(supportedBanks, "supportedBanks")));
@@ -213,6 +214,16 @@ public class RoutingConfig {
     }
 
     /**
+     * WALLET qualifies when its assigned processor is available
+     *
+     * @return true when WALLET is available
+     */
+
+    public boolean isWalletQualified() {
+        return isRailAvailable(PaymentProvider.WALLET);
+    }
+
+    /**
      * A primary rail qualifies when CARD or EFT qualifies. Fallback is used only when this is false.
      * This is the single place that defines primary eligibility.
      *
@@ -220,7 +231,7 @@ public class RoutingConfig {
      * @return {@code true} when at least one primary rail qualifies
      */
     public boolean isPrimaryRailQualified(BigDecimal amount) {
-        return isCardQualified() || isEftQualified(amount);
+        return isCardQualified() || isEftQualified(amount) || isWalletQualified();
     }
 
     /** @return the amount at or above which the risk tier is MEDIUM */
